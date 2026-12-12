@@ -13,7 +13,7 @@ html, body { overscroll-behavior: none; }
 
   /* ----- Pantalla de inicio ----- */
   .topbar { padding-inline: 20px; }
-  .desktop { padding-inline: 22px; }
+  .desktop { padding-inline: 22px; padding-top: calc(var(--topbar-h) + 5vh); }
   .badge { font-size: 12px; }
   .hero__title { font-size: clamp(3rem, 16vw, 4.2rem); }
   .hero__actions .btn { flex: 1; text-align: center; }
