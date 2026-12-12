@@ -1,0 +1,86 @@
+/* ===== Etapa 3: contenido de las apps ===== */
+
+/* ----- Sobre mí ----- */
+.profile { display: flex; flex-direction: column; gap: 22px; }
+
+.profile__head { display: flex; align-items: center; gap: 16px; }
+
+.avatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0a0a0b;
+  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+}
+
+.profile__name { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+.profile__role { margin-top: 2px; font-size: 0.9rem; color: var(--muted); }
+.profile__bio { color: #d4d4d8; line-height: 1.65; }
+
+.app-section__title { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--text); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #d4d4d8;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.link-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.link-row .btn { text-decoration: none; padding: 9px 18px; font-size: 14px; }
+
+/* ----- Contacto ----- */
+.contact__intro { margin-bottom: 18px; color: #d4d4d8; }
+.contact-list { display: grid; gap: 10px; }
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 66px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--c);
+  border-radius: 14px;
+  transition: background 0.15s ease;
+}
+.contact-card:hover { background: rgba(255, 255, 255, 0.09); }
+
+.contact-card__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: var(--text);
+}
+.contact-card__main { align-self: stretch; justify-content: center; }
+.contact-card__label { font-size: 15px; font-weight: 600; }
+.contact-card__value { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+
+.copy-btn {
+  flex: none;
+  margin-right: 12px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: rgba(255, 255, 255, 0.14); }

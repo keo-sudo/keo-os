@@ -1,0 +1,90 @@
+/* ===== Etapa 4: Trabajos e íconos del escritorio ===== */
+
+/* ----- App Trabajos ----- */
+.works { display: flex; flex-direction: column; gap: 16px; }
+
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--c);
+  border-radius: 14px;
+}
+.project__name { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.project__text { font-size: 14px; line-height: 1.6; color: #d4d4d8; }
+.project__facts { font-size: 13px; color: var(--muted); }
+.project__note { font-size: 12px; color: var(--muted); }
+
+/* ----- Íconos del escritorio (columna derecha) ----- */
+.desk-icons {
+  position: fixed;
+  z-index: 5; /* debajo de las ventanas, que están en z-index 10 */
+  top: calc(var(--topbar-h) + 48px);
+  right: clamp(14px, 3vw, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.desk-icon {
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.desk-icon:hover,
+.desk-icon:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--border);
+}
+.desk-icon:active { transform: scale(0.96); }
+
+.desk-icon__tile {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--c);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+}
+.desk-icon__tile svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.desk-icon__tile img { width: 100%; height: 100%; object-fit: cover; }
+.desk-icon__tile img.is-logo { object-fit: contain; padding: 11px; image-rendering: pixelated; }
+
+.desk-icon__label { font-size: 12px; font-weight: 500; line-height: 1.25; text-align: center; color: #d4d4d8; }
+
+/* Celular: los íconos pasan a una fila sobre el dock (los pulimos en la Etapa 7) */
+@media (max-width: 640px) {
+  .desk-icons {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: calc(var(--dock-space) + 12px + env(safe-area-inset-bottom, 0px));
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+  }
+}

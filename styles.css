@@ -1,0 +1,211 @@
+/* ===== Variables: aquí se cambian colores y medidas de todo el sitio ===== */
+:root {
+  --bg: #0a0a0b;
+  --surface: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent-from: #60a5fa;
+  --accent-to: #34d399;
+  --font: "Inter", -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --topbar-h: 34px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden; /* el escritorio no hace scroll, como un sistema operativo */
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-from);
+  outline-offset: 3px;
+}
+
+/* ===== Barra superior ===== */
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(10, 10, 11, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar__brand { display: flex; align-items: center; gap: 8px; }
+
+.topbar__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+}
+
+.topbar__clock { display: flex; gap: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.topbar__clock #clock-time { color: var(--text); }
+
+/* ===== Escritorio: cuadrícula tenue y un brillo suave ===== */
+.desktop {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: var(--topbar-h) clamp(24px, 7vw, 110px) 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 25% 60%, rgba(52, 211, 153, 0.08), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
+}
+
+/* ===== Presentación ===== */
+.hero { max-width: 620px; }
+
+.badge {
+  display: inline-block;
+  padding: 7px 14px;
+  margin-bottom: 22px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d4d4d8;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.hero__title {
+  font-size: clamp(3.4rem, 10vw, 6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.hero__accent {
+  background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero__text {
+  margin-top: 20px;
+  max-width: 46ch;
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+.btn {
+  padding: 12px 22px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn--primary { background: var(--text); color: #0a0a0b; }
+.btn--primary:hover { background: #fff; }
+.btn--ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.09); }
+
+/* ===== Dock ===== */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(24, 24, 27, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+}
+
+.dock__item {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.dock__item svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock__item:hover { transform: translateY(-7px) scale(1.1); background: rgba(255, 255, 255, 0.1); }
+
+/* Nombre de la app al pasar el mouse */
+.dock__item::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  background: rgba(24, 24, 27, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.dock__item:hover::after,
+.dock__item:focus-visible::after { opacity: 1; }
+
+/* ===== Celular: misma página, otra distribución ===== */
+@media (max-width: 640px) {
+  .desktop { align-items: flex-start; padding-top: calc(var(--topbar-h) + 14vh); }
+  .dock { gap: 9px; padding: 9px 11px; }
+  .dock__item { width: 46px; height: 46px; }
+}
+
+/* En pantallas táctiles no existe "pasar el mouse" */
+@media (hover: none) {
+  .dock__item::after { display: none; }
+  .dock__item:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+.noscript { position: fixed; inset: 50% 0 auto; text-align: center; color: var(--muted); }

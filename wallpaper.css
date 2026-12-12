@@ -1,0 +1,75 @@
+/* ===== Etapa 8: fondos degradados ===== */
+
+/* Si hay un fondo elegido, JavaScript guarda su degradado en --wallpaper */
+body { background: var(--wallpaper, var(--bg)); }
+
+/* Hora, fecha y botón: todos centrados en la misma línea */
+.topbar__clock { align-items: center; }
+
+/* Botón de la barra superior */
+.topbar__btn {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.topbar__btn:hover,
+.topbar__btn[aria-expanded="true"] { color: var(--text); background: var(--surface); }
+.topbar__btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Panel de fondos */
+.wallpaper-panel {
+  position: fixed;
+  z-index: 30; /* encima de las ventanas y de la barra */
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  right: 12px;
+  width: min(290px, calc(100vw - 24px));
+  padding: 14px;
+  background: rgba(24, 24, 27, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.wallpaper-panel[hidden] { display: none; }
+.wallpaper-panel__title { margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--text); }
+
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.swatch__preview {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+.swatch__name { font-size: 12px; }
+.swatch[aria-pressed="true"] .swatch__preview { border-color: var(--accent-to); }
+.swatch[aria-pressed="true"] .swatch__name { color: var(--text); }

@@ -1,0 +1,126 @@
+/* ===== Etapa 7: versión celular estilo iOS =====
+   Este archivo va al FINAL de los <link> en index.html, para que tenga la última palabra. */
+
+/* Pantallas táctiles (celular y tablet): sin destello gris al tocar ni zoom por doble toque */
+@media (pointer: coarse) {
+  button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+}
+
+html, body { overscroll-behavior: none; }
+
+@media (max-width: 640px) {
+  :root { --dock-space: 94px; }
+
+  /* ----- Pantalla de inicio ----- */
+  .topbar { padding-inline: 20px; }
+  .desktop { padding-inline: 22px; }
+  .badge { font-size: 12px; }
+  .hero__title { font-size: clamp(3rem, 16vw, 4.2rem); }
+  .hero__actions .btn { flex: 1; text-align: center; }
+
+  /* Íconos de proyectos: cuadrícula de 4 columnas sobre el dock, como las apps de iOS */
+  .desk-icons {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--dock-space) + 18px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    justify-items: center;
+    align-items: start;
+    gap: 12px 6px;
+  }
+  .desk-icon { width: 100%; max-width: 84px; padding: 4px 0; }
+  .desk-icon.is-selected { background: none; border-color: transparent; }
+  .desk-icon__tile { width: 60px; height: 60px; border-radius: 18px; }
+
+  /* Dock: barra ancha y redondeada al pie de la pantalla */
+  .dock {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    justify-content: space-around;
+    gap: 0;
+    padding: 10px 8px;
+    border-radius: 26px;
+  }
+  .dock__item { width: 54px; height: 54px; border-radius: 16px; }
+  .dock__item:active { transform: scale(0.92); }
+
+  /* ----- Las apps se abren a pantalla completa ----- */
+  /* [data-app] sube la prioridad para ganarle al tamaño propio de CV y Terminal */
+  .window[data-app],
+  .window.is-max {
+    left: 0;
+    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+    width: 100%;
+    height: calc(100% - var(--topbar-h) - var(--dock-space) - env(safe-area-inset-top, 0px));
+    border-radius: 0 0 22px 22px;
+    animation: sheet-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  }
+
+  .window__bar { height: 54px; padding: 0 12px; }
+  .window__body { padding: 20px 18px; }
+
+  /* En vez de los tres puntos de colores: un solo botón "Inicio" (vuelve a la pantalla de inicio) */
+  .window__btn--close,
+  .window__btn--max { display: none; }
+  .window__btn--min {
+    width: auto;
+    height: 36px;
+    padding: 0 16px 0 12px;
+    font: 600 14px/1 var(--font);
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.1);
+    background-image: none;
+    box-shadow: none;
+    border-radius: 999px;
+  }
+  .window__btn--min::before { content: "‹ Inicio"; }
+  .window__resize { display: none; }
+
+  /* iOS hace zoom solo si el campo de texto mide menos de 16px: la terminal usa 16px */
+  .term,
+  .term__input { font-size: 16px; }
+}
+
+/* ----- Celular acostado (horizontal): hay poca altura ----- */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --dock-space: 78px; }
+
+  .desktop { align-items: center; padding-top: var(--topbar-h); }
+  .badge { display: none; }
+  .hero__title { font-size: 2.8rem; }
+  .hero__text { margin-top: 10px; font-size: 0.95rem; }
+  .hero__actions { margin-top: 16px; }
+
+  .dock { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 10px; padding: 6px 10px; }
+  .dock__item { width: 46px; height: 46px; }
+  .desk-icons { top: calc(var(--topbar-h) + 8px); }
+
+  .window__resize { display: none; }
+
+  /* Las apps ocupan todo el espacio libre, igual que en vertical */
+  .window[data-app],
+  .window.is-max {
+    left: 0;
+    top: var(--topbar-h);
+    width: 100%;
+    height: calc(100% - var(--topbar-h) - var(--dock-space));
+    border-radius: 0 0 18px 18px;
+  }
+}
+
+/* Corrección: al maximizar CV o Terminal, su tamaño propio impedía que llenaran la pantalla */
+.window.is-max[data-app] {
+  width: 100%;
+  height: calc(100% - var(--topbar-h) - var(--dock-space));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window { animation: none !important; }
+}
