@@ -14,9 +14,11 @@ const PERFIL = {
 
 // Mismas palabras de tu texto de portada, solo con las tildes corregidas
 const BIO =
-  "Soy Renzo Zavala. Construyo soluciones e ideas tecnológicas fáciles de usar y seguras. " +
-  "Software, datos e inteligencia artificial al servicio de resolver problemas " +
-  "y crear tecnologías innovadoras.";
+  "Me enfoco en el desarrollo de software y las tecnologías de la información, " +
+  "con conocimientos en C#, Python, JavaScript y SQL. Tengo experiencia práctica desarrollando " +
+  "aplicaciones web, soluciones Full Stack y APIs REST, trabajando con tecnologías como ASP.NET Core, " +
+  "React y PostgreSQL.";
+
 
 const HERRAMIENTAS = [
   "C# y .NET", "PostgreSQL", "SQL Server", "Docker",
