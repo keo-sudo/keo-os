@@ -9,7 +9,7 @@ const PERFIL = {
   whatsapp: "51923292947",       // para el enlace: código de país + número, sin + ni espacios
   github: "https://github.com/keo-sudo",
   linkedin: "https://www.linkedin.com/in/renzo-zavala-bb721b24a/",
-  foto: "img/foto.jpg",          // tu foto de perfil (carpeta img)
+  foto: "img/logo.png",          // tu foto de perfil (carpeta img)
 };
 
 // Mismas palabras de tu texto de portada, solo con las tildes corregidas
