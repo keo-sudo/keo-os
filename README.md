@@ -11,6 +11,7 @@ HTML, CSS y JavaScript sin librerías. El asistente es una función de Vercel qu
 - **Fichas de proyectos:** problema, qué hice, reto y resultados. Cada una tiene su enlace, por ejemplo `/#proyecto/shadowaudit`.
 - **Asistente con IA:** responde sobre mi trabajo y compara mi perfil con una vacante, incluido lo que falta.
 - **Cifras en vivo:** lee los datos actuales de [¿Quién le vende al Estado?](https://github.com/keo-sudo/quien-le-vende-al-estado).
+- **Recorrido de un minuto:** el personaje muestra los proyectos paso a paso. Se arma solo con `datos.js`.
 - **Terminal:** escribe `help` para ver los comandos.
 
 ## Cómo está organizado
@@ -20,6 +21,7 @@ HTML, CSS y JavaScript sin librerías. El asistente es una función de Vercel qu
 | `datos.js` | Todos los textos: perfil, habilidades y proyectos |
 | `api/chat.js` | Servidor del asistente |
 | `asistente.js` | El personaje de la esquina, su chat y las respuestas de respaldo |
+| `recorrido.js` | Recorrido guiado |
 | `windows.js` | Sistema de ventanas y direcciones |
 | `projects.js`, `apps.js`, `cv.js`, `terminal.js`, `wallpaper.js` | Cada aplicación |
 | `mejoras.css` | Distribución del inicio, listas, ventanas y versión de celular |

@@ -1,0 +1,42 @@
+/* ===== Recorrido de un minuto ===== */
+.tour { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
+.tour[hidden], .tour [hidden] { display: none; }
+
+/* La luz: un recuadro transparente cuya sombra oscurece todo lo demás */
+.tour__foco {
+  position: absolute;
+  border-radius: 14px;
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(255, 255, 255, 0.55);
+  transition: left 0.35s ease, top 0.35s ease, width 0.35s ease, height 0.35s ease;
+}
+.tour.sin-foco { background: rgba(0, 0, 0, 0.72); }
+.tour.sin-foco .tour__foco { display: none; }
+
+.tour__tarjeta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 350px;
+  padding: 18px 18px 16px;
+  background: #1a1a1d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tour__cabeza { display: flex; align-items: center; gap: 13px; }
+.tour__cabeza .cara { flex: none; width: 46px; height: 46px; }
+.tour__cabeza h2 { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.tour__saltar { min-height: 44px; padding: 0 6px; font: 500 14px var(--font); color: var(--muted); background: none; border: 0; cursor: pointer; }
+.tour__saltar:hover { color: var(--text); }
+.tour__texto { margin-top: 13px; font-size: 16px; line-height: 1.55; color: #e4e4e7; }
+.tour__pie { margin-top: 18px; display: flex; align-items: center; gap: 8px; }
+.tour__puntos { flex: 1; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tour__pie .btn { padding: 10px 18px; font-size: 14px; }
+.en-recorrido .window[data-app] { animation: none; } /* sin esto se mide la ventana a medio abrir */
+.en-recorrido .asistente { visibility: hidden; }
+
+@media (max-width: 640px) {
+  .tour__tarjeta { width: calc(100vw - 32px); }
+  .en-recorrido .window__body { padding-bottom: 60vh !important; } /* deja subir el texto por encima de la tarjeta */
+}

@@ -84,6 +84,10 @@ const COMMANDS = {
       openApp("cv");
     },
   },
+  tour: {
+    info: "recorrido de un minuto por lo mejor",
+    run: () => iniciarRecorrido(),
+  },
   close: {
     info: "cierra todas las ventanas",
     run: () => cerrarTodo(),

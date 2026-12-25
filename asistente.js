@@ -2,7 +2,8 @@
 // Pregunta a /api/chat (Gemini). Si la IA no responde, contesta con los textos de datos.js.
 
 const VACANTE = "Comparar con mi vacante"; // este botón no envía: espera que pegues el texto
-const INICIALES = ["Busco a alguien para mi equipo", "Solo estoy mirando", VACANTE];
+const RECORRIDO = "Muéstrame lo mejor en un minuto"; // este abre el recorrido guiado
+const INICIALES = [RECORRIDO, "Busco a alguien para mi equipo", VACANTE];
 const PENSANDO = ["Déjame ver...", "Buena pregunta...", "Dame un segundo...", "A ver..."];
 const SIN_MOVIMIENTO = window.matchMedia("(prefers-reduced-motion: reduce)");
 const MAX_MENSAJE = 4000;
@@ -142,6 +143,7 @@ function crearChat(alPensar) {
     chips.replaceChildren(
       ...textos.map((texto) =>
         boton(texto, "chat__chip", () => {
+          if (texto === RECORRIDO) return iniciarRecorrido();
           if (texto !== VACANTE) return enviar(texto);
           input.placeholder = "Pega aquí la vacante completa";
           input.focus();
@@ -230,7 +232,7 @@ const abridor = boton("", "asistente__abrir", () => abrirAsistente());
 abridor.setAttribute("aria-label", "Abrir el asistente con IA");
 abridor.append(crearCara());
 
-const saludo = boton("Pregúntame por Renzo", "asistente__saludo", () => abrirAsistente());
+const saludo = boton("¿Tienes un minuto?", "asistente__saludo", () => iniciarRecorrido());
 saludo.hidden = true;
 
 const chatPanel = el("section", "asistente__panel");
@@ -291,17 +293,9 @@ document.addEventListener("pointermove", (event) => {
   });
 });
 
-// Saluda una sola vez por visita, sin insistir
-function saludar() {
-  try {
-    if (sessionStorage.getItem("keoos-saludo")) return;
-    sessionStorage.setItem("keoos-saludo", "1");
-  } catch {
-    /* modo privado: saluda igual */
-  }
-  if (!chatPanel.hidden || openWindows.size) return;
-  saludo.hidden = false;
-  setTimeout(() => (saludo.hidden = true), 7000);
+// Ofrece el recorrido. El botón se queda hasta que la persona lo use o abra el chat.
+function ofrecerRecorrido() {
+  if (chatPanel.hidden && !enRecorrido()) saludo.hidden = false;
 }
 
 // ----- Arranque: este archivo carga cuando ya existen las demás apps (menos la terminal) -----
@@ -309,5 +303,5 @@ document.addEventListener("DOMContentLoaded", () => {
   if (location.hash) abrirRuta();
   actualizarCifras(PROYECTOS[0]);
   setTimeout(despertarServidores, 1200);
-  setTimeout(saludar, 2500);
+  setTimeout(ofrecerRecorrido, 1500);
 });

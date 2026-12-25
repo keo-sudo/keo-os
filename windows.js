@@ -61,6 +61,7 @@ cerrarTodoBtn.addEventListener("click", cerrarTodo);
 
 // ----- Direcciones: cada app y cada proyecto tiene su enlace (ej. /#proyecto/shadowaudit) -----
 function guardarRuta(ruta) {
+  if (document.body.classList.contains("en-recorrido")) return; // el recorrido no llena el historial
   const url = ruta ? `#${ruta}` : location.pathname + location.search;
   if (location.hash === (ruta ? `#${ruta}` : "")) return;
   // En celular cada app suma un paso, para que el botón Atrás vuelva al inicio

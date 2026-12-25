@@ -71,7 +71,12 @@ function vistaFicha(p) {
     ["Reto", p.reto],
     ["Resultado", [p.hallazgo, cifras].filter(Boolean).join(" ")],
     ["Tecnologías", p.tecnologias.join(", ")],
-  ].forEach(([title, text]) => text && view.append(section(title, el("p", "", text))));
+  ].forEach(([title, text]) => {
+    if (!text) return;
+    const bloque = section(title, el("p", "", text));
+    bloque.dataset.bloque = title; // el recorrido lo usa para señalar el reto
+    view.append(bloque);
+  });
 
   view.append(boton("Pregúntale al asistente sobre este proyecto", "text-btn", () => preguntarSobre(p)));
   if (p.aviso) view.append(el("p", "about__note", p.aviso));
@@ -153,6 +158,7 @@ async function actualizarCifras(project) {
 
     // Vuelve a pintar lo que ya está a la vista
     pintarTrabajos();
+    document.dispatchEvent(new Event("proyectos:actualizados"));
   } catch {
     /* sin conexión: se quedan las cifras de datos.js */
   }
