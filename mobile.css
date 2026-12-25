@@ -124,3 +124,8 @@ html, body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) {
   .window { animation: none !important; }
 }
+
+/* Celulares bajos: menos espacio arriba para que los íconos no toquen los botones */
+@media (max-width: 640px) and (max-height: 700px) {
+  .desktop { padding-top: calc(var(--topbar-h) + 10px); }
+}

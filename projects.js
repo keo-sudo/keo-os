@@ -5,6 +5,25 @@
 // Los campos vacíos ("" o []) simplemente no se muestran.
 const PROYECTOS = [
   {
+    nombre: "¿Quién le vende al Estado?",
+    resumen:
+      "Análisis de las compras públicas del Perú: quién gana, cuánto recibe y qué conviene revisar. " +
+      "Incluye un asistente con IA que responde preguntas en español y muestra la consulta que usó.",
+    tecnologias: ["Python", "PostgreSQL", "dbt", "Machine learning", "DuckDB", "Gemini", "Docker", "GitHub Actions"],
+    datos: ["más de 120,000 adjudicaciones", "S/ 143,934 millones analizados", "asistente también en Telegram"],
+    demo: "https://keo-sudo.github.io/quien-le-vende-al-estado/",
+    enlaces: [
+      { texto: "Bot de Telegram", url: "https://t.me/compras_publicas_peru_bot" },
+      { texto: "Código del análisis", url: "https://github.com/keo-sudo/quien-le-vende-al-estado" },
+      { texto: "Código del asistente", url: "https://github.com/keo-sudo/agente-compras-publicas" },
+    ],
+    presentacion: "docs/quien-le-vende-al-estado.pdf",
+    aviso: "La página abre al instante. La primera respuesta del asistente puede tardar un minuto.",
+    color: "#60a5fa",
+    imagen: "img/quien-le-vende.png",
+    icono: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "m16 16 5 5"], // ícono por defecto: lupa
+  },
+  {
     nombre: "ShadowAudit",
     resumen:
       "Auditoría de exposición digital en palabras simples: revisa contraseña, correo, usuario, " +
