@@ -24,62 +24,58 @@ function projectIcon(project) {
 
 const textoCifras = (project) => project.cifras.map(([valor, detalle]) => `${valor} ${detalle}`).join(", ");
 
-// ----- Tarjeta de resumen de un proyecto (dentro de la app Trabajos) -----
-function projectCard(project) {
-  const card = el("article", "project");
-  card.style.setProperty("--c", project.color);
-  const buttons = el("div", "link-row");
-  buttons.append(
-    link(project.demo, "Abrir proyecto", "btn btn--primary"),
-    boton("Ver detalles", "btn btn--ghost", () => abrirFicha(project.id))
-  );
-  card.append(
-    el("h3", "project__name", project.nombre),
-    el("p", "project__text", project.corto),
-    chips(project.tecnologias),
-    el("p", "project__facts", textoCifras(project)),
-    buttons
-  );
-  return card;
+function mosaico(project) {
+  const tile = el("span", "desk-icon__tile");
+  tile.append(projectIcon(project));
+  return tile;
+}
+
+// ----- App "Trabajos": lista con la descripción de cada proyecto -----
+function filaProyecto(project) {
+  const row = boton("", "row", () => abrirFicha(project.id));
+  const text = el("span", "row__text");
+  text.append(el("strong", "row__name", project.nombre), el("span", "row__type", project.corto));
+  row.append(mosaico(project), text, el("span", "row__side", project.tipo), svgIcon(["m9 6 6 6-6 6"]));
+  const item = el("li");
+  item.append(row);
+  return item;
 }
 
 APP_VIEWS["trabajos"] = () => {
-  const view = el("div", "works");
-  PROYECTOS.forEach((p) => view.append(projectCard(p)));
-  return view;
+  const list = el("ul", "rows");
+  list.append(...PROYECTOS.map(filaProyecto));
+  return list;
 };
 
-// ----- Detalle de un proyecto: problema, solución, reto y enlaces -----
+// ----- Detalle de un proyecto -----
 let fichaActual = PROYECTOS[0];
 
 APP_VIEWS["ficha"] = () => {
   const p = fichaActual;
-  const view = el("div", "profile");
+  const view = el("div", "about");
   const actions = el("div", "link-row");
-  actions.append(
-    link(p.demo, "Abrir proyecto", "btn btn--primary"),
-    boton("Preguntar a la IA", "btn btn--ghost", () => preguntarSobre(p))
-  );
-  const more = el("div", "link-row");
-  p.enlaces.forEach((item) => more.append(link(item.url, item.texto, "btn btn--ghost")));
+  actions.append(link(p.demo, p.demoTexto || "Abrir proyecto", "btn btn--primary"));
+  p.enlaces.forEach((item) => actions.append(link(item.url, item.texto, "btn btn--ghost")));
 
-  const shot = el("img", "ficha__shot");
-  shot.src = p.captura;
-  shot.alt = `Pantalla de ${p.nombre}`;
+  view.append(el("h3", "about__name", p.nombre), el("p", "about__bio", p.corto), actions);
+  if (p.captura) {
+    const shot = el("img", "ficha__shot");
+    shot.src = p.captura;
+    shot.alt = `Pantalla de ${p.nombre}`;
+    view.append(shot);
+  }
 
-  view.append(
-    shot,
-    el("h3", "profile__name", p.nombre),
-    el("p", "profile__bio", p.hallazgo),
-    actions,
-    section("El problema", el("p", "", p.problema)),
-    section("Qué hice", el("p", "", p.hice)),
-    section("El reto", el("p", "", p.reto)),
-    section("En números", el("p", "", `${textoCifras(p)}.${p.fechaDatos ? ` Datos al ${p.fechaDatos}.` : ""}`)),
-    section("Tecnologías", chips(p.tecnologias)),
-    section("Enlaces", more)
-  );
-  if (p.aviso) view.append(el("p", "project__note", p.aviso));
+  const cifras = textoCifras(p) && `${textoCifras(p)}.${p.fechaDatos ? ` Datos al ${p.fechaDatos}.` : ""}`;
+  [
+    ["Problema", p.problema],
+    ["Qué hice", p.hice],
+    ["Reto", p.reto],
+    ["Resultado", [p.hallazgo, cifras].filter(Boolean).join(" ")],
+    ["Tecnologías", p.tecnologias.join(", ")],
+  ].forEach(([title, text]) => text && view.append(section(title, el("p", "", text))));
+
+  view.append(boton("Pregúntale al asistente sobre este proyecto", "text-btn", () => preguntarSobre(p)));
+  if (p.aviso) view.append(el("p", "about__note", p.aviso));
   return view;
 };
 
@@ -103,42 +99,15 @@ function pintarFicha() {
   body.scrollTop = 0;
 }
 
-// ----- Proyectos en el escritorio: a la derecha en computadora, debajo de la presentación en celular -----
-const deskProjects = el("section", "desk-projects");
-deskProjects.setAttribute("aria-label", "Proyectos");
-document.querySelector(".desktop").append(deskProjects);
-
-function deskProject(project) {
-  const card = el("article", "desk-project");
-  card.style.setProperty("--c", project.color);
-
-  // La captura también abre el detalle
-  const shot = boton("", "desk-project__shot", () => abrirFicha(project.id));
-  shot.setAttribute("aria-label", `Ver detalles de ${project.nombre}`);
-  const img = el("img");
-  img.src = project.captura;
-  img.alt = "";
-  shot.append(img);
-
-  const head = el("header", "desk-project__head");
-  const tile = el("span", "desk-icon__tile");
-  tile.append(projectIcon(project));
-  head.append(tile, el("h2", "", project.nombre));
-
-  const buttons = el("div", "link-row");
-  buttons.append(
-    link(project.demo, "Abrir proyecto", "btn btn--primary"),
-    boton("Ver detalles", "btn btn--ghost", () => abrirFicha(project.id))
-  );
-
-  const info = el("div", "desk-project__info");
-  info.append(head, el("p", "desk-project__text", project.corto), buttons);
-  card.append(shot, info);
-  return card;
-}
-
-const pintarEscritorio = () => deskProjects.replaceChildren(...PROYECTOS.map(deskProject));
-pintarEscritorio();
+// ----- Íconos del escritorio: uno por proyecto. Se acomodan solos en filas de tres -----
+const deskGrid = el("nav", "desk-grid");
+deskGrid.setAttribute("aria-label", "Proyectos");
+PROYECTOS.forEach((project) => {
+  const button = boton("", "desk-icon", () => abrirFicha(project.id));
+  button.append(mosaico(project), el("span", "desk-icon__label", project.nombre));
+  deskGrid.append(button);
+});
+document.querySelector(".desktop").append(deskGrid);
 
 // ----- Cifras en vivo: si el tablero actualizó sus datos, la ficha también -----
 async function actualizarCifras(project) {
@@ -157,7 +126,6 @@ async function actualizarCifras(project) {
     project.fechaDatos = String(fecha);
 
     // Vuelve a pintar lo que ya está a la vista
-    pintarEscritorio();
     const abierta = openWindows.get("trabajos");
     if (abierta) abierta.querySelector(".window__body").replaceChildren(APP_VIEWS["trabajos"]());
     const ficha = openWindows.get("ficha");

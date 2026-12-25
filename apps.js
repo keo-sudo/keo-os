@@ -43,15 +43,8 @@ function section(title, ...content) {
   return wrap;
 }
 
-function chips(items) {
-  const list = el("div", "chips");
-  items.forEach((item) => list.append(el("span", "chip", item)));
-  return list;
-}
-
-function contactCard(label, value, href, color, extra) {
+function contactCard(label, value, href, extra) {
   const card = el("div", "contact-card");
-  card.style.setProperty("--c", color);
   const main = link(href, "", "contact-card__main");
   main.append(el("span", "contact-card__label", label));
   if (value) main.append(el("span", "contact-card__value", value));
@@ -62,27 +55,13 @@ function contactCard(label, value, href, color, extra) {
 
 // ----- Sobre mí -----
 APP_VIEWS["sobre-mi"] = () => {
-  const view = el("div", "profile");
+  const view = el("div", "about");
 
-  const head = el("div", "profile__head");
-  const logo = el("img", "avatar");
-  logo.src = PERFIL.foto;
-  logo.alt = "";
-  const info = el("div");
-  info.append(el("h3", "profile__name", PERFIL.nombre), el("p", "profile__role", PERFIL.rol));
-  head.append(logo, info);
-
-  // Cada habilidad abre el proyecto que la demuestra
-  const skills = HABILIDADES.map((h) => {
-    const card = el("div", "skill");
-    const project = PROYECTOS.find((p) => p.id === h.proyecto);
-    card.append(
-      el("h4", "skill__area", h.area),
-      el("p", "skill__proof", h.prueba),
-      el("p", "skill__tools", h.herramientas),
-      boton(`Ver ${project.nombre}`, "copy-btn skill__btn", () => abrirFicha(h.proyecto))
-    );
-    return card;
+  const areas = el("dl", "about__areas");
+  HABILIDADES.forEach((h) => {
+    const row = el("div");
+    row.append(el("dt", "", h.area), el("dd", "", h.herramientas));
+    areas.append(row);
   });
 
   const links = el("div", "link-row");
@@ -92,14 +71,9 @@ APP_VIEWS["sobre-mi"] = () => {
     link(PERFIL.linkedin, "LinkedIn", "btn btn--ghost")
   );
 
-  view.append(
-    head,
-    ...PERFIL.presentacion.map((parrafo) => el("p", "profile__bio", parrafo)),
-    section("Qué busco", el("p", "", PERFIL.busco)),
-    links,
-    section("Lo que hago y dónde verlo", ...skills),
-    section("Formación", el("p", "", PERFIL.estudios))
-  );
+  view.append(el("h3", "about__name", PERFIL.nombre));
+  PERFIL.presentacion.forEach((parrafo) => view.append(el("p", "about__bio", parrafo)));
+  view.append(el("p", "about__bio", PERFIL.busco), links, areas);
   return view;
 };
 
@@ -108,10 +82,10 @@ APP_VIEWS["contacto"] = () => {
   const view = el("div", "contact");
   const list = el("div", "contact-list");
   list.append(
-    contactCard("WhatsApp", PERFIL.telefono, enlaceWhatsapp(), "#4ade80"),
-    contactCard("Correo", PERFIL.correo, `mailto:${PERFIL.correo}`, "#60a5fa", copyButton(PERFIL.correo)),
-    contactCard("LinkedIn", "", PERFIL.linkedin, "#38bdf8"),
-    contactCard("GitHub", "", PERFIL.github, "#a1a1aa")
+    contactCard("WhatsApp", PERFIL.telefono, enlaceWhatsapp()),
+    contactCard("Correo", PERFIL.correo, `mailto:${PERFIL.correo}`, copyButton(PERFIL.correo)),
+    contactCard("LinkedIn", "", PERFIL.linkedin),
+    contactCard("GitHub", "", PERFIL.github)
   );
   view.append(el("p", "contact__intro", `${PERFIL.busco} Escríbeme por donde prefieras.`), list);
   return view;

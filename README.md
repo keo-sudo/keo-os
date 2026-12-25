@@ -19,10 +19,10 @@ HTML, CSS y JavaScript sin librerías. El asistente es una función de Vercel qu
 |---|---|
 | `datos.js` | Todos los textos: perfil, habilidades y proyectos |
 | `api/chat.js` | Servidor del asistente |
-| `asistente.js` | Ventana del chat y respuestas de respaldo |
+| `asistente.js` | El personaje de la esquina, su chat y las respuestas de respaldo |
 | `windows.js` | Sistema de ventanas y direcciones |
 | `projects.js`, `apps.js`, `cv.js`, `terminal.js`, `wallpaper.js` | Cada aplicación |
-| `mejoras.css` | Distribución del inicio, nombres de la barra y versión de celular |
+| `mejoras.css` | Distribución del inicio, listas, ventanas y versión de celular |
 | `vercel.json` | Cabeceras de seguridad |
 
 ## Seguridad del asistente

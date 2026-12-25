@@ -6,13 +6,12 @@ const APPS = {
   "sobre-mi":  { title: "Sobre mí" },
   "trabajos":  { title: "Trabajos" },
   "ficha":     { title: "Proyecto" }, // el detalle de un proyecto: lo llena projects.js
-  "asistente": { title: "Asistente" },
   "cv":        { title: "CV" },
   "contacto":  { title: "Contacto" },
   "terminal":  { title: "Terminal" },
 };
 
-// Contenido de cada app: lo completan apps.js, projects.js, cv.js, asistente.js y terminal.js
+// Contenido de cada app: lo completan apps.js, projects.js, cv.js y terminal.js
 const APP_VIEWS = {};
 
 const TOPBAR = 34;             // alto de la barra superior (igual que --topbar-h en el CSS)
@@ -50,7 +49,16 @@ function controlButton(kind, label, action) {
 function updateDockDot(id) {
   const item = document.querySelector(`.dock__item[data-open="${id}"]`);
   if (item) item.classList.toggle("is-open", openWindows.has(id));
+  cerrarTodoBtn.hidden = openWindows.size === 0;
 }
+
+// Botón de la barra superior: cierra todas las ventanas de una vez
+const cerrarTodoBtn = document.getElementById("cerrar-todo");
+
+function cerrarTodo() {
+  [...openWindows.keys()].forEach(closeWindow);
+}
+cerrarTodoBtn.addEventListener("click", cerrarTodo);
 
 // ----- Direcciones: cada app y cada proyecto tiene su enlace (ej. /#proyecto/shadowaudit) -----
 function guardarRuta(ruta) {
@@ -63,6 +71,8 @@ function guardarRuta(ruta) {
 
 function abrirRuta() {
   const ruta = location.hash.slice(1);
+  if (ruta === "asistente") return abrirAsistente();
+  if (isMobile()) cerrarAsistente();
   if (ruta.startsWith("proyecto/")) return abrirFicha(ruta.slice(9));
   if (ruta !== "ficha" && Object.hasOwn(APPS, ruta)) return openApp(ruta);
   if (isMobile()) openWindows.forEach((win) => minimizeWindow(win));
@@ -84,6 +94,7 @@ function minimizeWindow(win) {
 // "Inicio" en celular: vuelve a la pantalla principal
 function volverInicio() {
   openWindows.forEach((win) => minimizeWindow(win));
+  cerrarAsistente();
   guardarRuta("");
 }
 
@@ -249,7 +260,9 @@ function createWindow(id) {
 
 // opciones: fromDock (clic en la barra), ruta (la dirección que queda en el navegador)
 function openApp(id, { fromDock = false, ruta = id } = {}) {
+  if (id === "asistente") return abrirAsistente(); // no es una ventana: vive en su esquina
   if (!APPS[id]) return;
+  if (isMobile()) cerrarAsistente();
   let win = openWindows.get(id);
 
   // Segundo clic en la barra sobre la ventana activa: la minimiza

@@ -84,6 +84,10 @@ const COMMANDS = {
       openApp("cv");
     },
   },
+  close: {
+    info: "cierra todas las ventanas",
+    run: () => cerrarTodo(),
+  },
   clear: {
     info: "limpia la pantalla",
     run: (args, t) => t.clear(),

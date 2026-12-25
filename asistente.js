@@ -1,10 +1,9 @@
-// ===== App "Asistente": chat con IA sobre mi trabajo =====
+// ===== Asistente: vive en la esquina, fuera de la barra. Sigue el cursor con la mirada y abre el chat =====
 // Pregunta a /api/chat (Gemini). Si la IA no responde, contesta con los textos de datos.js.
 
 const SUGERENCIAS = [
   { texto: "¿Por qué contratarlo?" },
-  { texto: "¿Cuál es su proyecto más completo?" },
-  { texto: "¿Qué sabe de datos e IA?" },
+  { texto: "¿Qué sabe hacer?" },
   { texto: "Comparar con mi vacante", vacante: true },
 ];
 const MAX_MENSAJE = 4000;
@@ -14,6 +13,7 @@ const conversacion = []; // { rol, texto }. Vive solo mientras la página está 
 function respuestaLocal(pregunta) {
   const q = pregunta.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const tiene = (...palabras) => palabras.some((p) => q.includes(p));
+  const buscar = (id) => PROYECTOS.find((p) => p.id === id);
   const deProyecto = (p) => ({ texto: `${p.nombre}: ${p.corto} ${p.reto}`, acciones: [`proyecto:${p.id}`] });
 
   if (pregunta.length > 350 || tiene("vacante", "requisitos", "puesto")) {
@@ -22,9 +22,11 @@ function respuestaLocal(pregunta) {
       acciones: ["contacto", "sobre-mi"],
     };
   }
-  if (tiene("estado", "compras", "publicas")) return deProyecto(PROYECTOS[0]);
-  if (tiene("shadow", "seguridad", "ciber")) return deProyecto(PROYECTOS[1]);
-  if (tiene("pokemon", "tienda", "carta")) return deProyecto(PROYECTOS[2]);
+  if (tiene("agente", "telegram", "bot")) return deProyecto(buscar("agente-compras-publicas"));
+  if (tiene("estado", "compras", "publicas")) return deProyecto(buscar("quien-le-vende-al-estado"));
+  if (tiene("shadow", "seguridad", "ciber")) return deProyecto(buscar("shadowaudit"));
+  if (tiene("pokemon", "tienda", "carta")) return deProyecto(buscar("pokemon-tcg-store"));
+  if (tiene("keoos", "portafolio")) return deProyecto(buscar("keoos"));
   if (tiene("contact", "correo", "telefono", "whatsapp", "linkedin", "hablar")) {
     return { texto: `Puedes escribirle a ${PERFIL.correo} o por WhatsApp al ${PERFIL.telefono}.`, acciones: ["contacto"] };
   }
@@ -41,10 +43,10 @@ function respuestaLocal(pregunta) {
   if (tiene("contrat", "por que", "quien", "renzo")) {
     return {
       texto:
-        "Porque su trabajo se puede comprobar: tiene tres proyectos publicados, con el código a la vista, que cubren web, " +
+        "Porque su trabajo se puede comprobar: sus proyectos están publicados, con el código a la vista, y cubren web, " +
         "seguridad, datos e inteligencia artificial. ShadowAudit tiene más de 460 pruebas automáticas, y el asistente de " +
         "compras públicas acertó 18 de 18 preguntas en su evaluación.",
-      acciones: [`proyecto:${PROYECTOS[0].id}`, `proyecto:${PROYECTOS[1].id}`],
+      acciones: ["proyecto:shadowaudit", "proyecto:quien-le-vende-al-estado"],
     };
   }
   return {
@@ -83,14 +85,14 @@ function botonAccion(accion) {
   return boton(textos[accion], "chat__action", () => openApp(accion));
 }
 
-let enviarMensaje = null; // la llena la ventana al crearse
+let enviarMensaje = null; // la llena el chat al crearse
 
 function preguntarSobre(project) {
-  openApp("asistente");
+  abrirAsistente();
   enviarMensaje(`Cuéntame sobre ${project.nombre}: qué resolvió Renzo y cómo.`);
 }
 
-APP_VIEWS["asistente"] = () => {
+function crearChat(alPensar) {
   const view = el("div", "chat");
   const log = el("div", "chat__log");
   log.setAttribute("role", "log");
@@ -126,11 +128,12 @@ APP_VIEWS["asistente"] = () => {
   async function enviar(texto) {
     if (ocupado || !texto) return;
     ocupado = true;
+    alPensar(true);
     send.disabled = true;
     chips.hidden = true;
     burbuja("usuario", texto);
     conversacion.push({ rol: "usuario", texto });
-    const espera = burbuja("asistente", "Pensando...");
+    const espera = burbuja("asistente", "Déjame ver...");
     espera.classList.add("is-wait");
 
     const respuesta = await consultarAsistente(conversacion);
@@ -150,6 +153,7 @@ APP_VIEWS["asistente"] = () => {
     // Respuesta larga: se lee desde su inicio
     log.scrollTop = Math.min(log.scrollHeight, node.offsetTop - 12);
     ocupado = false;
+    alPensar(false);
     send.disabled = false;
   }
   enviarMensaje = enviar;
@@ -180,21 +184,111 @@ APP_VIEWS["asistente"] = () => {
     );
   });
 
-  burbuja("asistente", "Hola. Soy el asistente con IA de Renzo. Pregúntame por sus proyectos o pega una vacante y te digo qué encaja y qué falta.");
-  conversacion.forEach((m) => burbuja(m.rol, m.texto)); // si cerraste la ventana, la charla sigue ahí
-  chips.hidden = conversacion.length > 0;
+  burbuja("asistente", "Hola. Pregúntame por Renzo, o pega una vacante y te digo qué encaja y qué falta.");
   view.append(
     log,
     chips,
     form,
-    el("p", "chat__legal", "Es una IA y puede equivocarse. Tus mensajes se envían a Google Gemini: no pegues datos privados.")
+    el("p", "chat__legal", "Puede equivocarse. Tus mensajes van a Google Gemini.")
   );
   return view;
-};
+}
+
+// ----- El personaje -----
+function crearCara() {
+  const cara = el("span", "cara");
+  cara.setAttribute("aria-hidden", "true");
+  const ojos = el("span", "cara__ojos");
+  ojos.append(el("i"), el("i"));
+  cara.append(ojos);
+  return cara;
+}
+
+const asistente = el("aside", "asistente");
+asistente.setAttribute("aria-label", "Asistente con IA");
+
+const abridor = boton("", "asistente__abrir", () => abrirAsistente());
+abridor.setAttribute("aria-label", "Abrir el asistente con IA");
+abridor.append(crearCara());
+
+const saludo = boton("Pregúntame por Renzo", "asistente__saludo", () => abrirAsistente());
+saludo.hidden = true;
+
+const chatPanel = el("section", "asistente__panel");
+chatPanel.hidden = true;
+chatPanel.setAttribute("role", "dialog");
+chatPanel.setAttribute("aria-label", "Asistente con IA");
+const chatHead = el("header", "asistente__cabecera");
+const chatCerrar = boton("", "asistente__cerrar", () => (isMobile() ? volverInicio() : cerrarAsistente()));
+chatCerrar.setAttribute("aria-label", "Cerrar el asistente");
+chatCerrar.append(svgIcon(["M6 6l12 12M18 6 6 18"]));
+chatHead.append(crearCara(), el("h2", "", "Asistente"), chatCerrar);
+chatPanel.append(chatHead, crearChat((pensando) => asistente.classList.toggle("is-thinking", pensando)));
+
+asistente.append(saludo, abridor, chatPanel);
+document.body.append(asistente);
+
+function abrirAsistente() {
+  chatPanel.hidden = false;
+  saludo.hidden = true;
+  asistente.classList.add("is-open");
+  guardarRuta("asistente");
+  if (!isMobile()) document.getElementById("chat-mensaje").focus(); // en celular taparía todo con el teclado
+}
+
+function cerrarAsistente() {
+  if (chatPanel.hidden) return;
+  chatPanel.hidden = true;
+  asistente.classList.remove("is-open");
+  if (location.hash === "#asistente" && !isMobile()) guardarRuta("");
+  if (!isMobile()) abridor.focus();
+}
+
+// Esc cierra primero el chat, si estás en él
+chatPanel.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  event.stopPropagation();
+  chatCerrar.click();
+});
+
+// La mirada sigue el cursor (o el último toque)
+const caras = asistente.querySelectorAll(".cara");
+let miradaPendiente = false;
+document.addEventListener("pointermove", (event) => {
+  if (miradaPendiente) return;
+  miradaPendiente = true;
+  requestAnimationFrame(() => {
+    miradaPendiente = false;
+    caras.forEach((cara) => {
+      const caja = cara.getBoundingClientRect();
+      if (!caja.width) return;
+      const dx = event.clientX - (caja.left + caja.width / 2);
+      const dy = event.clientY - (caja.top + caja.height / 2);
+      const largo = Math.hypot(dx, dy) || 1;
+      const fuerza = Math.min(1, largo / 160);
+      cara.style.setProperty("--mx", ((dx / largo) * fuerza).toFixed(2));
+      cara.style.setProperty("--my", ((dy / largo) * fuerza).toFixed(2));
+    });
+  });
+});
+
+// Saluda una sola vez por visita, sin insistir
+function saludar() {
+  try {
+    if (sessionStorage.getItem("keoos-saludo")) return;
+    sessionStorage.setItem("keoos-saludo", "1");
+  } catch {
+    /* modo privado: saluda igual */
+  }
+  if (!chatPanel.hidden || openWindows.size) return;
+  saludo.hidden = false;
+  setTimeout(() => (saludo.hidden = true), 7000);
+}
 
 // ----- Arranque: este archivo carga cuando ya existen las demás apps (menos la terminal) -----
 document.addEventListener("DOMContentLoaded", () => {
   if (location.hash) abrirRuta();
   actualizarCifras(PROYECTOS[0]);
   setTimeout(despertarServidores, 1200);
+  setTimeout(saludar, 2500);
 });
