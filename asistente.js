@@ -22,8 +22,7 @@ function respuestaLocal(pregunta) {
       acciones: ["contacto", "sobre-mi"],
     };
   }
-  if (tiene("agente", "telegram", "bot")) return deProyecto(buscar("agente-compras-publicas"));
-  if (tiene("estado", "compras", "publicas")) return deProyecto(buscar("quien-le-vende-al-estado"));
+  if (tiene("agente", "telegram", "bot", "estado", "compras", "publicas")) return deProyecto(buscar("quien-le-vende-al-estado"));
   if (tiene("shadow", "seguridad", "ciber")) return deProyecto(buscar("shadowaudit"));
   if (tiene("pokemon", "tienda", "carta")) return deProyecto(buscar("pokemon-tcg-store"));
   if (tiene("keoos", "portafolio")) return deProyecto(buscar("keoos"));

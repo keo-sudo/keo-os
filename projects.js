@@ -99,15 +99,24 @@ function pintarFicha() {
   body.scrollTop = 0;
 }
 
-// ----- Íconos del escritorio: uno por proyecto. Se acomodan solos en filas de tres -----
-const deskGrid = el("nav", "desk-grid");
-deskGrid.setAttribute("aria-label", "Proyectos");
-PROYECTOS.forEach((project) => {
-  const button = boton("", "desk-icon", () => abrirFicha(project.id));
+// ----- Íconos de proyectos a la derecha del escritorio: un clic abre la aplicación -----
+const deskIcons = el("nav", "desk-icons");
+deskIcons.setAttribute("aria-label", "Proyectos");
+
+function openProject(project) {
+  // Con un doble clic llegan dos clics seguidos: solo se abre una pestaña
+  const now = Date.now();
+  if (now - (project.ultimaApertura || 0) < 700) return;
+  project.ultimaApertura = now;
+  window.open(project.demo, "_blank", "noopener,noreferrer");
+}
+
+PROYECTOS.filter((p) => !p.soloEnTrabajos).forEach((project) => {
+  const button = boton("", "desk-icon", () => openProject(project));
   button.append(mosaico(project), el("span", "desk-icon__label", project.nombre));
-  deskGrid.append(button);
+  deskIcons.append(button);
 });
-document.querySelector(".desktop").append(deskGrid);
+document.body.append(deskIcons);
 
 // ----- Cifras en vivo: si el tablero actualizó sus datos, la ficha también -----
 async function actualizarCifras(project) {

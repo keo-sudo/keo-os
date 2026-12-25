@@ -47,13 +47,13 @@ const PROYECTOS = [
   {
     id: "quien-le-vende-al-estado",
     nombre: "¿Quién le vende al Estado?",
-    tipo: "Análisis de datos",
-    corto: "Tablero que muestra quién gana las compras públicas del Perú: S/ 143,934 millones analizados.",
+    tipo: "Datos e IA",
+    corto: "Muestra quién gana las compras públicas del Perú (S/ 143,934 millones) y responde preguntas con IA.",
     problema:
       "Las compras del Estado son públicas, pero se publican en archivos enormes que casi nadie puede leer.",
     hice:
-      "Un proceso que descarga y ordena los datos, un puntaje de riesgo con reglas y machine learning " +
-      "y un tablero web que cualquiera puede consultar.",
+      "Un proceso que descarga y ordena los datos, un puntaje de riesgo con reglas y machine learning, un tablero web " +
+      "y un asistente que responde en español, en la página y en Telegram, y muestra la consulta que usó.",
     reto:
       "Los datos repetían compras: una obra aparecía tres veces, con S/ 205 millones en lugar de S/ 68 millones. " +
       "Escribí una regla que detecta esos casos y retiró unas 4,200 adjudicaciones repetidas.",
@@ -61,40 +61,21 @@ const PROYECTOS = [
     cifras: [
       ["120,242", "adjudicaciones"],
       ["59,096", "proveedores"],
-      ["2,913", "entidades públicas"],
+      ["18 de 18", "aciertos del asistente en su evaluación"],
     ],
     monto: "S/ 143,934 millones", // la página lo actualiza sola con el archivo de "enVivo"
     enVivo: "https://keo-sudo.github.io/quien-le-vende-al-estado/datos/resumen.json",
-    tecnologias: ["Python", "PostgreSQL", "dbt", "Machine learning", "Docker", "GitHub Actions"],
+    tecnologias: ["Python", "PostgreSQL", "dbt", "Machine learning", "DuckDB", "Gemini", "Docker", "GitHub Actions"],
     demo: "https://keo-sudo.github.io/quien-le-vende-al-estado/",
     enlaces: [
-      { texto: "Código", url: "https://github.com/keo-sudo/quien-le-vende-al-estado" },
+      { texto: "Bot de Telegram", url: "https://t.me/compras_publicas_peru_bot" },
+      { texto: "Código del análisis", url: "https://github.com/keo-sudo/quien-le-vende-al-estado" },
+      { texto: "Código del asistente", url: "https://github.com/keo-sudo/agente-compras-publicas" },
       { texto: "Presentación", url: "docs/quien-le-vende-al-estado.pdf" },
     ],
     aviso: "Las alertas del tablero son señales para revisar, no acusaciones.",
     imagen: "img/quien-le-vende.png",
     captura: "img/captura-estado.webp",
-  },
-  {
-    id: "agente-compras-publicas",
-    nombre: "Agente de compras públicas",
-    tipo: "Inteligencia artificial",
-    corto: "Bot de Telegram que responde preguntas sobre las compras del Estado y muestra la consulta que usó.",
-    problema: "Aun con un tablero, cada persona tiene una pregunta distinta y no todas saben SQL.",
-    hice:
-      "Un agente que convierte la pregunta en una consulta SQL, la revisa, la ejecuta y redacta la respuesta en español. " +
-      "Funciona en Telegram y en el chat del tablero.",
-    reto:
-      "La consulta la escribe una IA, así que se trata como texto no confiable: un validador solo acepta lecturas sobre una tabla, " +
-      "sin acceso a archivos ni a internet.",
-    hallazgo: "",
-    cifras: [["18 de 18", "aciertos en su evaluación"]],
-    tecnologias: ["Python", "Gemini", "DuckDB", "Docker", "GitHub Actions"],
-    demo: "https://t.me/compras_publicas_peru_bot",
-    demoTexto: "Abrir en Telegram",
-    enlaces: [{ texto: "Código", url: "https://github.com/keo-sudo/agente-compras-publicas" }],
-    aviso: "La primera respuesta puede tardar alrededor de un minuto mientras el servidor despierta.",
-    imagen: "img/agente.svg",
     despertar: "https://agente-compras-publicas.onrender.com/salud",
   },
   {
@@ -175,6 +156,7 @@ const PROYECTOS = [
     enlaces: [],
     aviso: "",
     imagen: "img/logo.png",
+    soloEnTrabajos: true, // no lleva ícono en el escritorio
   },
 ];
 

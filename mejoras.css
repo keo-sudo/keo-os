@@ -2,32 +2,9 @@
    Mismos colores y fondo de siempre. Este archivo va al FINAL de los <link>. */
 :root { --dock-space: 112px; }
 
-/* ----- Inicio ----- */
-.desktop {
-  justify-content: space-between;
-  gap: clamp(40px, 7vw, 140px);
-  padding: calc(var(--topbar-h) + 16px) clamp(24px, 7vw, 130px) calc(var(--dock-space) + 8px);
-}
-.hero { flex: 1 1 0; }
-.hero__name { margin-top: 16px; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 600; letter-spacing: -0.02em; }
+/* ----- Inicio: la distribución original, con mi nombre ----- */
+.hero__name { margin-top: 14px; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 600; letter-spacing: -0.02em; }
 .hero__text { margin-top: 8px; }
-.hero__actions { margin-top: 28px; }
-
-/* Íconos de proyectos: filas de tres que crecen hacia abajo; si no entran, se desplazan */
-.desk-grid {
-  flex: none;
-  max-height: 100%;
-  padding: 4px;
-  display: grid;
-  grid-template-columns: repeat(3, 124px);
-  gap: 26px 16px;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.desk-grid .desk-icon { width: 100%; justify-content: flex-start; gap: 10px; padding: 12px 6px; }
-.desk-grid .desk-icon__tile { width: 72px; height: 72px; border-radius: 20px; }
-.desk-grid .desk-icon__tile img.is-logo { padding: 13px; }
-.desk-grid .desk-icon__label { font-size: 13px; line-height: 1.35; color: #e4e4e7; }
 
 /* ----- Filas de la app Trabajos ----- */
 .rows { padding: 0; list-style: none; }
@@ -57,13 +34,6 @@
 .row__side { flex: none; font-size: 14px; color: var(--muted); }
 .row > svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #71717a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
 .row:hover > svg { stroke: var(--text); transform: translateX(3px); }
-
-/* Monitor grande */
-@media (min-width: 1700px) and (min-height: 850px) {
-  .desk-grid { grid-template-columns: repeat(3, 148px); gap: 34px 20px; }
-  .desk-grid .desk-icon__tile { width: 88px; height: 88px; border-radius: 24px; }
-  .desk-grid .desk-icon__label { font-size: 15px; }
-}
 
 /* ----- Barra de abajo: nombres siempre visibles ----- */
 .dock { gap: 24px; padding: 10px 22px 30px; }
@@ -125,17 +95,9 @@
 .contact-card__main:hover .contact-card__label { text-decoration: underline; text-underline-offset: 4px; }
 .contact-card .copy-btn { margin-right: 0; }
 
-/* ----- Tablet y celular: una columna que se desplaza ----- */
-@media (max-width: 860px) {
-  .desktop { display: block; overflow-y: auto; scrollbar-width: none; padding-top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 9vh); }
-  .desk-grid { max-height: none; margin-top: 52px; padding: 0; justify-content: start; overflow: visible; }
-}
+/* ----- Celular ----- */
 @media (max-width: 640px) {
   :root { --dock-space: 108px; }
-  .desktop { padding: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 44px) 22px calc(var(--dock-space) + env(safe-area-inset-bottom, 0px) + 86px); }
-  .desk-grid { margin-top: 44px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; }
-  .desk-grid .desk-icon { max-width: none; padding: 6px 2px; }
-  .desk-grid .desk-icon__tile { width: 66px; height: 66px; }
   .close-all { display: none; } /* en celular se vuelve con "Inicio" */
   .dock { gap: 0; padding: 9px 8px 27px; }
   .dock__item::after { font-size: 11px; }
@@ -148,9 +110,9 @@
 /* ----- Celular acostado: barra baja, sin nombres por falta de altura ----- */
 @media (orientation: landscape) and (max-height: 500px) {
   :root { --dock-space: 70px; }
-  .desktop { overflow-y: auto; }
   .dock { gap: 14px; padding: 6px 12px; }
   .dock .dock__item { width: 42px; height: 42px; }
   .dock__item::after { display: none; }
   .asistente { bottom: 10px; }
+  .desk-icons { flex-direction: row; gap: 4px; }
 }
