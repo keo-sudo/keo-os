@@ -13,12 +13,3 @@ function updateClock() {
 
 updateClock();
 setInterval(updateClock, 15000); // se actualiza cada 15 segundos
-
-// ===== Apps (Etapa 2 las convertirá en ventanas) =====
-// Por ahora solo comprobamos que cada botón sabe qué app representa.
-// Abre la consola del navegador (F12) y haz clic en el dock para verlo.
-document.querySelectorAll("[data-open]").forEach((button) => {
-  button.addEventListener("click", () => {
-    console.log("App pedida:", button.dataset.open);
-  });
-});

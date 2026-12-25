@@ -1,4 +1,4 @@
-// ===== Etapa 5: app "CV" =====
+// ===== App "CV" =====
 // Este archivo va DESPUÉS de apps.js en index.html.
 
 const CV = {
@@ -29,7 +29,7 @@ APP_VIEWS["cv"] = () => {
   // Visor del propio navegador: ajusta el ancho de la página y oculta el panel lateral
   const frame = el("iframe", "cv__frame");
   frame.src = `${CV.archivo}#view=FitH&navpanes=0`;
-  frame.title = "Vista del CV de Renzo Zavala";
+  frame.title = "CV de Renzo Zavala Trejo";
 
   view.append(
     frame,

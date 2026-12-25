@@ -1,14 +1,19 @@
-// ===== Etapa 2: sistema de ventanas =====
-// Cada app del dock se abre en una ventana que se arrastra, minimiza, maximiza y cierra.
+// ===== Sistema de ventanas =====
+// Cada app se abre en una ventana que se arrastra, minimiza, maximiza y cierra.
+// En celular ocupa toda la pantalla y se cierra con "Inicio" o con el botón Atrás.
 
-// Contenido provisional: en las próximas etapas lo reemplazamos app por app
 const APPS = {
-  "sobre-mi": { title: "Sobre mí", text: "Aquí irá mi presentación personal." },
-  "trabajos": { title: "Trabajos", text: "Aquí irán ShadowAudit y Pokémon TCG Store." },
-  "cv":       { title: "CV",       text: "Aquí podrás ver y descargar mi CV." },
-  "contacto": { title: "Contacto", text: "Aquí estarán mi WhatsApp y mi correo." },
-  "terminal": { title: "Terminal", text: "Aquí vivirá la terminal." },
+  "sobre-mi":  { title: "Sobre mí" },
+  "trabajos":  { title: "Trabajos" },
+  "ficha":     { title: "Proyecto" }, // el detalle de un proyecto: lo llena projects.js
+  "asistente": { title: "Asistente" },
+  "cv":        { title: "CV" },
+  "contacto":  { title: "Contacto" },
+  "terminal":  { title: "Terminal" },
 };
+
+// Contenido de cada app: lo completan apps.js, projects.js, cv.js, asistente.js y terminal.js
+const APP_VIEWS = {};
 
 const TOPBAR = 34;             // alto de la barra superior (igual que --topbar-h en el CSS)
 const MIN_W = 320;             // tamaño mínimo al redimensionar una ventana
@@ -47,6 +52,24 @@ function updateDockDot(id) {
   if (item) item.classList.toggle("is-open", openWindows.has(id));
 }
 
+// ----- Direcciones: cada app y cada proyecto tiene su enlace (ej. /#proyecto/shadowaudit) -----
+function guardarRuta(ruta) {
+  const url = ruta ? `#${ruta}` : location.pathname + location.search;
+  if (location.hash === (ruta ? `#${ruta}` : "")) return;
+  // En celular cada app suma un paso, para que el botón Atrás vuelva al inicio
+  if (ruta && isMobile()) history.pushState(null, "", url);
+  else history.replaceState(null, "", url);
+}
+
+function abrirRuta() {
+  const ruta = location.hash.slice(1);
+  if (ruta.startsWith("proyecto/")) return abrirFicha(ruta.slice(9));
+  if (ruta !== "ficha" && Object.hasOwn(APPS, ruta)) return openApp(ruta);
+  if (isMobile()) openWindows.forEach((win) => minimizeWindow(win));
+}
+
+window.addEventListener("popstate", abrirRuta);
+
 function focusWindow(win) {
   topZ += 1;
   win.style.zIndex = topZ;
@@ -58,12 +81,26 @@ function minimizeWindow(win) {
   win.classList.remove("is-active");
 }
 
+// "Inicio" en celular: vuelve a la pantalla principal
+function volverInicio() {
+  openWindows.forEach((win) => minimizeWindow(win));
+  guardarRuta("");
+}
+
 function closeWindow(id) {
   const win = openWindows.get(id);
   if (!win) return;
   win.remove();
   openWindows.delete(id);
   updateDockDot(id);
+  activarSiguiente();
+  guardarRuta("");
+}
+
+// Al cerrar o minimizar, la ventana que queda más arriba pasa a ser la activa
+function activarSiguiente() {
+  const visibles = [...openWindows.values()].filter((win) => !win.classList.contains("is-min"));
+  if (visibles.length) focusWindow(visibles.reduce((a, b) => (Number(b.style.zIndex) > Number(a.style.zIndex) ? b : a)));
 }
 
 // Arrastrar: funciona con mouse y con dedo gracias a "pointer events"
@@ -187,15 +224,17 @@ function createWindow(id) {
   const controls = el("div", "window__controls");
   controls.append(
     controlButton("close", "Cerrar", () => closeWindow(id)),
-    controlButton("min", "Minimizar", () => minimizeWindow(win)),
+    controlButton("min", isMobile() ? "Volver al inicio" : "Minimizar", () => {
+      if (isMobile()) return volverInicio();
+      minimizeWindow(win);
+      activarSiguiente();
+    }),
     controlButton("max", "Maximizar", () => toggleMax(win))
   );
   bar.append(controls, el("h2", "window__title", app.title));
 
-  // Si apps.js define contenido real para esta app, se usa; si no, el texto provisional
   const body = el("div", "window__body");
-  const view = typeof APP_VIEWS !== "undefined" && APP_VIEWS[id];
-  body.append(view ? view() : el("p", "", app.text));
+  body.append(APP_VIEWS[id]());
 
   win.append(bar, body);
   enableDrag(win, bar);
@@ -208,11 +247,12 @@ function createWindow(id) {
   return win;
 }
 
-function openApp(id, fromDock = false) {
+// opciones: fromDock (clic en la barra), ruta (la dirección que queda en el navegador)
+function openApp(id, { fromDock = false, ruta = id } = {}) {
   if (!APPS[id]) return;
   let win = openWindows.get(id);
 
-  // Segundo clic en el dock sobre la ventana activa: la minimiza
+  // Segundo clic en la barra sobre la ventana activa: la minimiza
   if (win && fromDock && win.classList.contains("is-active") && !win.classList.contains("is-min")) {
     minimizeWindow(win);
     return;
@@ -222,21 +262,25 @@ function openApp(id, fromDock = false) {
     win = createWindow(id);
     openWindows.set(id, win);
     layer.append(win);
+    // Que ninguna ventana nueva nazca tapada por la barra de abajo
+    const maxY = Math.max(TOPBAR + 8, window.innerHeight - 116 - win.offsetHeight);
+    win.style.setProperty("--y", `${Math.min(parseInt(win.style.getPropertyValue("--y"), 10), maxY)}px`);
     updateDockDot(id);
   }
   win.classList.remove("is-min");
   focusWindow(win);
   win.focus({ preventScroll: true });
+  guardarRuta(ruta);
 }
 
-// Conecta todos los botones que tengan data-open (dock y botones de la portada)
+// Conecta todos los botones que tengan data-open (barra de abajo y portada)
 document.querySelectorAll("[data-open]").forEach((button) => {
-  button.addEventListener("click", () => openApp(button.dataset.open, Boolean(button.closest(".dock"))));
+  button.addEventListener("click", () => openApp(button.dataset.open, { fromDock: Boolean(button.closest(".dock")) }));
 });
 
 // Esc cierra la ventana activa
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   const active = layer.querySelector(".window.is-active");
-  if (active) closeWindow(active.dataset.app);
+  if (active) isMobile() ? volverInicio() : closeWindow(active.dataset.app);
 });

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Keo.dev </title>
-  <meta name="description" content="Portafolio de Renzo Zavala (Keo), desarrollador .NET. APIs seguras con PostgreSQL y Docker. Conoce mis proyectos y contáctame.">
+  <title>Renzo Zavala Trejo | Keo.dev</title>
+  <meta name="description" content="Portafolio de Renzo Zavala Trejo: aplicaciones web, APIs, análisis de datos e inteligencia artificial. Tres proyectos publicados que puedes probar.">
   <meta name="theme-color" content="#0a0a0b">
 
   <!-- Tipografía: Inter. Si no carga, el navegador usa la fuente del sistema -->
@@ -19,7 +19,9 @@
   <link rel="stylesheet" href="wallpaper.css">
   <link rel="stylesheet" href="cv.css">
   <link rel="stylesheet" href="terminal.css">
+  <link rel="stylesheet" href="asistente.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="mejoras.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -29,8 +31,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_PE">
-  <meta property="og:title" content="Keo.dev | Renzo Zavala">
-  <meta property="og:description" content="Portafolio de Renzo Zavala (Keo): proyectos de software, CV y contacto.">
+  <meta property="og:title" content="Renzo Zavala Trejo | Keo.dev">
+  <meta property="og:description" content="Aplicaciones web, APIs, análisis de datos e inteligencia artificial. Tres proyectos publicados que puedes probar.">
+  <meta property="og:url" content="https://keo-os.vercel.app/">
+  <meta property="og:image" content="https://keo-os.vercel.app/img/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 
 </head>
 <body>
@@ -47,11 +54,12 @@
   <!-- Escritorio -->
   <main class="desktop">
     <section class="hero">
-      <p class="badge">Inteligencia Artificial, Bases de Datos, Páginas Web y más </p>
+      <p class="badge">Software, datos e inteligencia artificial</p>
       <h1 class="hero__title">Keo<span class="hero__accent">.dev</span></h1>
+      <p class="hero__name">Renzo Zavala Trejo</p>
       <p class="hero__text">
-  Convierto ideas en software que funciona: APIs seguras, aplicaciones web completas
-  y datos bien cuidados. Cuido cada detalle para que lo que construyo también se vea bien.
+  Construyo software completo y lo dejo en línea: aplicaciones web, APIs, análisis de datos
+  e inteligencia artificial. Mis proyectos están publicados, con el código a la vista.
 </p>
       <div class="hero__actions">
         <button class="btn btn--primary" type="button" data-open="trabajos">Ver trabajos</button>
@@ -60,13 +68,16 @@
     </section>
   </main>
 
-  <!-- Dock: las 5 apps -->
+  <!-- Dock: las 6 apps -->
   <nav class="dock" aria-label="Aplicaciones">
     <button class="dock__item" type="button" data-open="sobre-mi" data-label="Sobre mí" style="--c:#fb923c" aria-label="Sobre mí">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
     </button>
     <button class="dock__item" type="button" data-open="trabajos" data-label="Trabajos" style="--c:#a78bfa" aria-label="Trabajos">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+    </button>
+    <button class="dock__item" type="button" data-open="asistente" data-label="Asistente" style="--c:#22d3ee" aria-label="Asistente con IA">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4v4l5-4h7a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg>
     </button>
     <button class="dock__item" type="button" data-open="cv" data-label="CV" style="--c:#f87171" aria-label="CV">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
@@ -83,13 +94,15 @@
     <p class="noscript">Este portafolio necesita JavaScript para funcionar. Actívalo y vuelve a cargar la página.</p>
   </noscript>
 
+  <script src="datos.js"></script>
   <script src="app.js"></script>
   <script src="windows.js"></script>
   <script src="apps.js"></script>
   <script src="projects.js"></script>
   <script src="cv.js"></script>
+  <script src="asistente.js"></script>
   <script src="terminal.js"></script>
-  <script src="wallpaper.js"></script> 
+  <script src="wallpaper.js"></script>
 
 </body>
 </html>

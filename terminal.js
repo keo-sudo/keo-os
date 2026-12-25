@@ -1,7 +1,7 @@
-// ===== Etapa 6: app "Terminal" =====
+// ===== App "Terminal" =====
 // Este archivo va DESPUÉS de apps.js, windows.js y projects.js (usa sus datos y funciones).
 
-const PROMPT = "keo@portafolio:~$";
+const PROMPT = "renzo@keoos:~$";
 
 const muted = (text) => el("span", "term__muted", text);
 
@@ -22,20 +22,20 @@ const COMMANDS = {
     info: "quién soy",
     run: (args, t) => {
       t.print(PERFIL.nombre);
-      t.print(BIO);
-      t.print(muted(`Formación: ${PERFIL.carrera}`));
+      PERFIL.presentacion.forEach((parrafo) => t.print(parrafo));
+      t.print(PERFIL.busco);
+      t.print(muted(PERFIL.estudios));
     },
   },
   projects: {
-    info: "lista mis proyectos y abre la app Trabajos",
+    info: "lista mis proyectos",
     run: (args, t) => {
-      PROYECTOS.forEach((p, i) => t.print(`${i + 1}. ${p.nombre}: ${p.resumen}`));
-      t.print(muted("Abriendo la app Trabajos..."));
-      openApp("trabajos");
+      PROYECTOS.forEach((p, i) => t.print(`${i + 1}. ${p.nombre}: ${p.corto}`));
+      t.print(muted("Escribe open y un nombre para ver el detalle. Ejemplo: open shadowaudit"));
     },
   },
   open: {
-    info: "abre un proyecto en vivo. Ejemplo: open shadowaudit",
+    info: "abre el detalle de un proyecto. Ejemplo: open shadowaudit",
     run: (args, t) => {
       const query = normalizar(args.join(""));
       if (!query) return t.print("Uso: open <proyecto>. Ejemplo: open shadowaudit");
@@ -45,14 +45,34 @@ const COMMANDS = {
         return t.print(`No encontré "${args.join(" ")}". Prueba con: ${PROYECTOS.map((p) => p.nombre).join(", ")}`);
       }
       t.print(muted(`Abriendo ${project.nombre}...`));
-      window.open(project.demo, "_blank", "noopener,noreferrer");
+      abrirFicha(project.id);
+    },
+  },
+  skills: {
+    info: "qué sé hacer y con qué herramientas",
+    run: (args, t) => {
+      HABILIDADES.forEach((h) => {
+        t.print(`${h.area}: ${h.prueba}`);
+        t.print(muted(h.herramientas));
+      });
+    },
+  },
+  ask: {
+    info: "pregúntale a la IA. Ejemplo: ask ¿sabe Python?",
+    run: async (args, t) => {
+      const pregunta = args.join(" ");
+      if (!pregunta) return t.print("Uso: ask <pregunta>. Ejemplo: ask ¿sabe Python?");
+      t.print(muted("Pensando..."));
+      const respuesta = await consultarAsistente([{ rol: "usuario", texto: pregunta }]);
+      t.print(respuesta.texto);
+      t.alFinal();
     },
   },
   contact: {
     info: "cómo contactarme",
     run: (args, t) => {
       t.print("Correo:    ", link(`mailto:${PERFIL.correo}`, PERFIL.correo));
-      t.print("WhatsApp:  ", link(`https://wa.me/${PERFIL.whatsapp}`, PERFIL.telefono));
+      t.print("WhatsApp:  ", link(enlaceWhatsapp(), PERFIL.telefono));
       t.print("LinkedIn:  ", link(PERFIL.linkedin, "perfil profesional"));
       t.print("GitHub:    ", link(PERFIL.github, "keo-sudo"));
     },
@@ -106,6 +126,9 @@ APP_VIEWS["terminal"] = () => {
     },
     clear() {
       output.replaceChildren();
+    },
+    alFinal() {
+      screen.scrollTop = screen.scrollHeight;
     },
   };
 

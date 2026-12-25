@@ -1,31 +1,8 @@
-// ===== Etapa 3: contenido de "Sobre mí" y "Contacto" =====
-
-// Tus datos viven aquí, en un solo lugar: si algo cambia, lo cambias una vez.
-const PERFIL = {
-  nombre: "Renzo Zavala",
-  carrera: "Computación e Informática",
-  correo: "renzo.zavala50@gmail.com",
-  telefono: "+51 923 292 947",   // cómo se ve en pantalla
-  whatsapp: "51923292947",       // para el enlace: código de país + número, sin + ni espacios
-  github: "https://github.com/keo-sudo",
-  linkedin: "https://www.linkedin.com/in/renzo-zavala-bb721b24a/",
-  foto: "img/logo.png",          // tu foto de perfil (carpeta img)
-};
-
-// Mismas palabras de tu texto de portada, solo con las tildes corregidas
-const BIO =
-  "Me enfoco en el desarrollo de software y las tecnologías de la información, " +
-  "con conocimientos en C#, Python, JavaScript y SQL. Tengo experiencia práctica desarrollando " +
-  "aplicaciones web, soluciones Full Stack y APIs REST, trabajando con tecnologías como ASP.NET Core, " +
-  "React y PostgreSQL.";
-
-
-const HERRAMIENTAS = [
-  "C# y .NET", "PostgreSQL", "SQL Server", "Docker",
-  "Python", "JavaScript", "Git y GitHub",
-];
+// ===== Apps "Sobre mí" y "Contacto" =====
+// Los textos están en datos.js. Aquí solo se arma cómo se muestran.
 
 const MENSAJE_WHATSAPP = "Hola Renzo, vi tu portafolio y me gustaría conversar.";
+const enlaceWhatsapp = () => `https://wa.me/${PERFIL.whatsapp}?text=${encodeURIComponent(MENSAJE_WHATSAPP)}`;
 
 // ----- Piezas reutilizables (usan la función el() de windows.js) -----
 function link(href, text, className) {
@@ -36,29 +13,6 @@ function link(href, text, className) {
     a.rel = "noopener noreferrer"; // seguridad al abrir pestañas nuevas
   }
   return a;
-}
-
-function section(title, ...content) {
-  const wrap = el("section", "app-section");
-  wrap.append(el("h3", "app-section__title", title), ...content);
-  return wrap;
-}
-
-function chips(items) {
-  const list = el("div", "chips");
-  items.forEach((item) => list.append(el("span", "chip", item)));
-  return list;
-}
-
-function avatar() {
-  if (PERFIL.foto) {
-    const img = el("img", "avatar");
-    img.src = PERFIL.foto;
-    img.alt = `Foto de ${PERFIL.nombre}`;
-    return img;
-  }
-  const initials = PERFIL.nombre.split(" ").map((word) => word[0]).join("");
-  return el("div", "avatar", initials); // mientras no haya foto: tus iniciales
 }
 
 function copyButton(text) {
@@ -76,6 +30,25 @@ function copyButton(text) {
   return button;
 }
 
+function boton(text, className, action) {
+  const button = el("button", className, text);
+  button.type = "button";
+  button.addEventListener("click", action);
+  return button;
+}
+
+function section(title, ...content) {
+  const wrap = el("section", "app-section");
+  wrap.append(el("h3", "app-section__title", title), ...content);
+  return wrap;
+}
+
+function chips(items) {
+  const list = el("div", "chips");
+  items.forEach((item) => list.append(el("span", "chip", item)));
+  return list;
+}
+
 function contactCard(label, value, href, color, extra) {
   const card = el("div", "contact-card");
   card.style.setProperty("--c", color);
@@ -87,49 +60,59 @@ function contactCard(label, value, href, color, extra) {
   return card;
 }
 
-// ----- Contenido de cada app. windows.js lo busca aquí por su id -----
-const APP_VIEWS = {
-  "sobre-mi": () => {
-    const view = el("div", "profile");
+// ----- Sobre mí -----
+APP_VIEWS["sobre-mi"] = () => {
+  const view = el("div", "profile");
 
-    const head = el("div", "profile__head");
-    const info = el("div");
-    info.append(
-      el("h3", "profile__name", PERFIL.nombre),
-      el("p", "profile__role", "Software, datos e inteligencia artificial")
+  const head = el("div", "profile__head");
+  const logo = el("img", "avatar");
+  logo.src = PERFIL.foto;
+  logo.alt = "";
+  const info = el("div");
+  info.append(el("h3", "profile__name", PERFIL.nombre), el("p", "profile__role", PERFIL.rol));
+  head.append(logo, info);
+
+  // Cada habilidad abre el proyecto que la demuestra
+  const skills = HABILIDADES.map((h) => {
+    const card = el("div", "skill");
+    const project = PROYECTOS.find((p) => p.id === h.proyecto);
+    card.append(
+      el("h4", "skill__area", h.area),
+      el("p", "skill__proof", h.prueba),
+      el("p", "skill__tools", h.herramientas),
+      boton(`Ver ${project.nombre}`, "copy-btn skill__btn", () => abrirFicha(h.proyecto))
     );
-    head.append(avatar(), info);
+    return card;
+  });
 
-    const links = el("div", "link-row");
-    links.append(
-      link(PERFIL.github, "GitHub", "btn btn--ghost"),
-      link(PERFIL.linkedin, "LinkedIn", "btn btn--ghost")
-    );
+  const links = el("div", "link-row");
+  links.append(
+    boton("Contactarme", "btn btn--primary", () => openApp("contacto")),
+    link(PERFIL.github, "GitHub", "btn btn--ghost"),
+    link(PERFIL.linkedin, "LinkedIn", "btn btn--ghost")
+  );
 
-    view.append(
-      head,
-      el("p", "profile__bio", BIO),
-      section("Formación", el("p", "", PERFIL.carrera)),
-      section("Herramientas", chips(HERRAMIENTAS)),
-      section("Enlaces", links)
-    );
-    return view;
-  },
+  view.append(
+    head,
+    ...PERFIL.presentacion.map((parrafo) => el("p", "profile__bio", parrafo)),
+    section("Qué busco", el("p", "", PERFIL.busco)),
+    links,
+    section("Lo que hago y dónde verlo", ...skills),
+    section("Formación", el("p", "", PERFIL.estudios))
+  );
+  return view;
+};
 
-  "contacto": () => {
-    const view = el("div", "contact");
-    view.append(el("p", "contact__intro", "¿Quieres hablar conmigo? Elige la forma que prefieras."));
-
-    const whatsappUrl = `https://wa.me/${PERFIL.whatsapp}?text=${encodeURIComponent(MENSAJE_WHATSAPP)}`;
-    const list = el("div", "contact-list");
-    list.append(
-      contactCard("WhatsApp", PERFIL.telefono, whatsappUrl, "#4ade80"),
-      contactCard("Correo", PERFIL.correo, `mailto:${PERFIL.correo}`, "#60a5fa", copyButton(PERFIL.correo)),
-      contactCard("LinkedIn", "", PERFIL.linkedin, "#38bdf8"),
-      contactCard("GitHub", "", PERFIL.github, "#a1a1aa")
-    );
-
-    view.append(list);
-    return view;
-  },
+// ----- Contacto -----
+APP_VIEWS["contacto"] = () => {
+  const view = el("div", "contact");
+  const list = el("div", "contact-list");
+  list.append(
+    contactCard("WhatsApp", PERFIL.telefono, enlaceWhatsapp(), "#4ade80"),
+    contactCard("Correo", PERFIL.correo, `mailto:${PERFIL.correo}`, "#60a5fa", copyButton(PERFIL.correo)),
+    contactCard("LinkedIn", "", PERFIL.linkedin, "#38bdf8"),
+    contactCard("GitHub", "", PERFIL.github, "#a1a1aa")
+  );
+  view.append(el("p", "contact__intro", `${PERFIL.busco} Escríbeme por donde prefieras.`), list);
+  return view;
 };
