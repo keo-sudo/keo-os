@@ -133,7 +133,7 @@ function crearChat(alPensar) {
     for (const palabra of texto.split(/(?<=\s)/)) {
       parrafo.textContent += palabra;
       log.scrollTop = log.scrollHeight;
-      await new Promise((sigue) => setTimeout(sigue, /[.!?]\s*$/.test(palabra) ? 170 : 32));
+      await new Promise((sigue) => setTimeout(sigue, /[.!?]\s*$/.test(palabra) ? 70 : 16));
     }
     log.removeAttribute("aria-busy");
   }

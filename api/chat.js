@@ -4,10 +4,11 @@
 
 const { PERFIL, HABILIDADES, PROYECTOS } = require("../datos.js");
 
-const MODELOS = (process.env.GEMINI_MODELOS || "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",");
+const MODELOS = (process.env.GEMINI_MODELOS || "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash").split(",");
 const MAX_TEXTO = 4000; // alcanza para pegar una vacante completa
 const MAX_MENSAJES = 8;
-const ESPERA_MS = 9000; // por modelo: si uno tarda, prueba el siguiente
+const ESPERA_MS = 15000; // máximo por modelo
+const RESPALDO_MS = 2500; // si uno tarda más que esto, se le pregunta también al siguiente
 const POR_MINUTO = 6;
 const POR_DIA = 40;
 
@@ -107,11 +108,11 @@ function leerMensajes(body) {
   return limpios.map((m) => ({ role: m.rol === "usuario" ? "user" : "model", parts: [{ text: m.texto.trim() }] }));
 }
 
-async function preguntar(modelo, contents) {
+async function preguntar(modelo, contents, cancelar) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo.trim()}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    signal: AbortSignal.timeout(ESPERA_MS),
+    signal: AbortSignal.any([AbortSignal.timeout(ESPERA_MS), cancelar]),
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: INSTRUCCIONES }] },
       contents,
@@ -137,6 +138,39 @@ async function preguntar(modelo, contents) {
   };
 }
 
+// Empieza por el modelo más rápido. Si tarda o falla, suma el siguiente y se queda con el primero que conteste.
+function preguntarAlMasRapido(contents) {
+  return new Promise((listo, fallo) => {
+    const control = new AbortController();
+    let siguiente = 0;
+    let activos = 0;
+    let reloj;
+
+    const lanzar = () => {
+      clearTimeout(reloj);
+      if (siguiente >= MODELOS.length) return;
+      const modelo = MODELOS[siguiente++];
+      activos += 1;
+      if (siguiente < MODELOS.length) reloj = setTimeout(lanzar, RESPALDO_MS);
+      preguntar(modelo, contents, control.signal).then(
+        (respuesta) => {
+          clearTimeout(reloj);
+          listo(respuesta);
+          control.abort(); // los demás ya no hacen falta
+        },
+        (e) => {
+          activos -= 1;
+          if (control.signal.aborted) return;
+          console.warn(`${modelo}: ${e.message}`); // nunca se registra la pregunta
+          if (siguiente < MODELOS.length) lanzar();
+          else if (!activos) fallo(e);
+        }
+      );
+    };
+    lanzar();
+  });
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const fallar = (estado, error) => res.status(estado).json({ error });
@@ -156,12 +190,9 @@ module.exports = async (req, res) => {
   const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
   if (excedeLimite(ip)) return fallar(429, "Llegaste al límite de preguntas. Espera un minuto o escríbele a Renzo.");
 
-  for (const modelo of MODELOS) {
-    try {
-      return res.status(200).json(await preguntar(modelo, contents));
-    } catch (e) {
-      console.warn(`${modelo}: ${e.message}`); // nunca se registra la pregunta
-    }
+  try {
+    return res.status(200).json(await preguntarAlMasRapido(contents));
+  } catch {
+    return fallar(503, "La IA no está disponible en este momento.");
   }
-  return fallar(503, "La IA no está disponible en este momento.");
 };
