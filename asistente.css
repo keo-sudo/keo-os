@@ -38,7 +38,9 @@
 .asistente__abrir { display: block; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; transition: transform 0.18s ease; }
 .asistente__abrir:hover { transform: scale(1.07); }
 .asistente__abrir:active { transform: scale(0.95); }
-.asistente.is-open .asistente__abrir { display: none; }
+/* Con el chat abierto se esconden el personaje y su globo; al cerrarlo, vuelven */
+.asistente.is-open .asistente__abrir,
+.asistente.is-open .asistente__saludo { display: none; }
 
 .asistente__saludo {
   position: absolute;

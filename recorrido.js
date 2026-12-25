@@ -73,7 +73,6 @@ const enRecorrido = () => pasoActual >= 0;
 
 function iniciarRecorrido() {
   cerrarAsistente();
-  saludo.hidden = true;
   cerrarTodo();
   cascade = 0;
   document.body.classList.add("en-recorrido");

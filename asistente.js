@@ -233,7 +233,6 @@ abridor.setAttribute("aria-label", "Abrir el asistente con IA");
 abridor.append(crearCara());
 
 const saludo = boton("¿Tienes un minuto?", "asistente__saludo", () => iniciarRecorrido());
-saludo.hidden = true;
 
 const chatPanel = el("section", "asistente__panel");
 chatPanel.hidden = true;
@@ -251,7 +250,6 @@ document.body.append(asistente);
 
 function abrirAsistente() {
   chatPanel.hidden = false;
-  saludo.hidden = true;
   asistente.classList.add("is-open");
   guardarRuta("asistente");
   if (!isMobile()) document.getElementById("chat-mensaje").focus(); // en celular taparía todo con el teclado
@@ -293,15 +291,9 @@ document.addEventListener("pointermove", (event) => {
   });
 });
 
-// Ofrece el recorrido. El botón se queda hasta que la persona lo use o abra el chat.
-function ofrecerRecorrido() {
-  if (chatPanel.hidden && !enRecorrido()) saludo.hidden = false;
-}
-
 // ----- Arranque: este archivo carga cuando ya existen las demás apps (menos la terminal) -----
 document.addEventListener("DOMContentLoaded", () => {
   if (location.hash) abrirRuta();
   actualizarCifras(PROYECTOS[0]);
   setTimeout(despertarServidores, 1200);
-  setTimeout(ofrecerRecorrido, 1500);
 });
