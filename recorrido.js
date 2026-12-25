@@ -1,7 +1,5 @@
-// ===== Recorrido de un minuto: el personaje muestra lo mejor, paso a paso =====
-// Se arma solo con datos.js: toma los primeros proyectos con ícono y usa su frase "recorrido" (o "corto", si no tiene).
-
-const MAX_PROYECTOS_RECORRIDO = 4; // más que esto ya no es "un minuto"
+// ===== Recorrido por la página: el personaje enseña dónde está cada cosa =====
+// Para cambiar lo que dice o el orden, edita la lista PASOS.
 
 const recorrido = el("div", "tour");
 recorrido.hidden = true;
@@ -18,12 +16,14 @@ tourTitulo.id = "tour-titulo";
 const tourTexto = el("p", "tour__texto");
 tourTexto.id = "tour-texto";
 const tourPuntos = el("span", "tour__puntos");
-const tourSaltar = boton("Saltar", "tour__saltar", () => terminarRecorrido());
+const tourCerrar = boton("", "asistente__cerrar", () => terminarRecorrido());
+tourCerrar.setAttribute("aria-label", "Cerrar el recorrido");
+tourCerrar.append(svgIcon(["M6 6l12 12M18 6 6 18"]));
 const tourAtras = boton("Atrás", "btn btn--ghost", () => irAlPaso(pasoActual - 1));
-const tourSeguir = boton("Siguiente", "btn btn--primary", () => PASOS[pasoActual].alSeguir());
+const tourSeguir = boton("Siguiente", "btn btn--primary", () => (PASOS[pasoActual].alSeguir || avanzar)());
 
 const tourCabeza = el("header", "tour__cabeza");
-tourCabeza.append(tourCara, tourTitulo, tourSaltar);
+tourCabeza.append(tourCara, tourTitulo, tourCerrar);
 const tourPie = el("footer", "tour__pie");
 tourPie.append(tourPuntos, tourAtras, tourSeguir);
 tarjeta.append(tourCabeza, tourTexto, tourPie);
@@ -32,41 +32,54 @@ document.body.append(recorrido);
 
 const avanzar = () => irAlPaso(pasoActual + 1);
 
+// Deja abiertas solo las ventanas de este paso y de los anteriores, para que sirva también al ir hacia atrás
+function dejarAbiertas(...ids) {
+  [...openWindows.keys()].filter((id) => !ids.includes(id)).forEach(closeWindow);
+  ids.filter((id) => !openWindows.has(id)).forEach((id) => (id === "trabajos" ? abrirTrabajos() : openApp(id)));
+  if (ids.length) openApp(ids[ids.length - 1]); // la del paso actual queda al frente
+}
+
 const PASOS = [
   {
     titulo: "Hola",
-    texto: "Te muestro lo mejor de Renzo en un minuto. Puedes saltarlo cuando quieras.",
+    texto: "Te enseño la página en un minuto. Puedes cerrar esto cuando quieras.",
     seguir: "Vamos",
-    preparar: () => cerrarTodo(),
+    preparar: () => dejarAbiertas(),
     objetivo: () => null,
-    alSeguir: avanzar,
   },
-  ...PROYECTOS.filter((p) => !p.soloEnTrabajos)
-    .slice(0, MAX_PROYECTOS_RECORRIDO)
-    .map((p) => ({
-      titulo: p.nombre,
-      texto: p.recorrido || p.corto,
-      seguir: "Siguiente",
-      preparar: () => {
-        if (openWindows.has("contacto")) closeWindow("contacto");
-        abrirFicha(p.id);
-      },
-      objetivo: () => document.querySelector('[data-app="trabajos"] [data-bloque="Reto"]') || openWindows.get("trabajos"),
-      alSeguir: avanzar,
-    })),
   {
-    titulo: "Y eso es todo",
-    texto: PERFIL.cierre,
-    seguir: "Listo",
-    preparar: () => {
-      cerrarTodo();
-      cascade = 0;
-      openApp("contacto");
-    },
-    objetivo: () => document.querySelector('[data-app="contacto"] .contact-list'),
-    alSeguir: () => terminarRecorrido({ dejarContacto: true }),
+    titulo: "Trabajos",
+    texto: "Aquí están los proyectos de Renzo. Haz clic en uno y verás qué problema resuelve, qué hizo y qué fue lo difícil.",
+    preparar: () => dejarAbiertas("trabajos"),
+    objetivo: () => openWindows.get("trabajos"),
+  },
+  {
+    titulo: "CV",
+    texto: "Su CV completo. Lo puedes leer aquí mismo o descargarlo.",
+    preparar: () => dejarAbiertas("trabajos", "cv"),
+    objetivo: () => openWindows.get("cv"),
+  },
+  {
+    titulo: "Contacto",
+    texto: "Busca prácticas o trabajo. Escríbele por WhatsApp, correo o LinkedIn, por donde te quede más fácil.",
+    preparar: () => dejarAbiertas("trabajos", "cv", "contacto"),
+    objetivo: () => openWindows.get("contacto"),
+  },
+  {
+    titulo: () => (isMobile() ? "Para volver" : "Y para ordenar"),
+    // En celular no existe ese botón: ahí cada ventana se cierra con "Inicio"
+    texto: () =>
+      isMobile()
+        ? "Con este botón vuelves al inicio desde cualquier ventana."
+        : "¿Se te llenó de ventanas? Con este botón las cierras todas de una vez. Pruébalo.",
+    seguir: () => (isMobile() ? "Volver al inicio" : "Cerrar ventanas"),
+    preparar: () => dejarAbiertas("trabajos", "cv", "contacto"),
+    objetivo: () => (isMobile() ? document.querySelector('[data-app="contacto"] .window__btn--min') : cerrarTodoBtn),
+    alSeguir: () => terminarRecorrido(),
   },
 ];
+
+const leer = (valor) => (typeof valor === "function" ? valor() : valor);
 
 let pasoActual = -1;
 const enRecorrido = () => pasoActual >= 0;
@@ -87,11 +100,10 @@ function irAlPaso(numero) {
   pasoActual = numero;
   const paso = PASOS[numero];
   paso.preparar();
-  tourTitulo.textContent = paso.titulo;
-  tourTexto.textContent = paso.texto;
-  tourSeguir.textContent = paso.seguir;
+  tourTitulo.textContent = leer(paso.titulo);
+  tourTexto.textContent = leer(paso.texto);
+  tourSeguir.textContent = leer(paso.seguir) || "Siguiente";
   tourAtras.hidden = numero === 0;
-  tourSaltar.hidden = numero === PASOS.length - 1;
   tourPuntos.textContent = `${numero + 1} de ${PASOS.length}`;
   colocarPaso();
   tourSeguir.focus({ preventScroll: true });
@@ -111,15 +123,9 @@ function colocarPaso() {
   let y = isMobile() ? alto - h - 16 : (alto - h) / 2;
 
   if (objetivo) {
-    const cuerpo = objetivo.closest(".window__body");
-    if (cuerpo) {
-      // Deja el objetivo a la vista dentro de su ventana
-      const arriba = objetivo.getBoundingClientRect().top - cuerpo.getBoundingClientRect().top + cuerpo.scrollTop;
-      cuerpo.scrollTop = arriba - (isMobile() ? 24 : (cuerpo.clientHeight - objetivo.offsetHeight) / 2);
-    }
     const caja = objetivo.getBoundingClientRect();
-    const marco = objetivo.closest(".window").getBoundingClientRect();
-    const margen = 12;
+    const marco = (objetivo.closest(".window") || objetivo).getBoundingClientRect();
+    const margen = objetivo.classList.contains("window") ? 0 : 7;
     foco.style.left = `${caja.left - margen}px`;
     foco.style.top = `${caja.top - margen}px`;
     foco.style.width = `${caja.width + margen * 2}px`;
@@ -157,13 +163,12 @@ function colocarPaso() {
   tarjeta.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 }
 
-function terminarRecorrido({ dejarContacto = false } = {}) {
+function terminarRecorrido() {
   if (!enRecorrido()) return;
   pasoActual = -1;
   recorrido.hidden = true;
   document.body.classList.remove("en-recorrido");
   [...document.body.children].forEach((nodo) => (nodo.inert = false));
-  if (dejarContacto) return openApp("contacto");
   cerrarTodo();
   abridor.focus();
 }

@@ -85,7 +85,7 @@ const COMMANDS = {
     },
   },
   tour: {
-    info: "recorrido de un minuto por lo mejor",
+    info: "recorrido guiado por la página",
     run: () => iniciarRecorrido(),
   },
   close: {

@@ -27,8 +27,6 @@
 .tour__cabeza { display: flex; align-items: center; gap: 13px; }
 .tour__cabeza .cara { flex: none; width: 46px; height: 46px; }
 .tour__cabeza h2 { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-.tour__saltar { min-height: 44px; padding: 0 6px; font: 500 14px var(--font); color: var(--muted); background: none; border: 0; cursor: pointer; }
-.tour__saltar:hover { color: var(--text); }
 .tour__texto { margin-top: 13px; font-size: 16px; line-height: 1.55; color: #e4e4e7; }
 .tour__pie { margin-top: 18px; display: flex; align-items: center; gap: 8px; }
 .tour__puntos { flex: 1; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -38,5 +36,4 @@
 
 @media (max-width: 640px) {
   .tour__tarjeta { width: calc(100vw - 32px); }
-  .en-recorrido .window__body { padding-bottom: 60vh !important; } /* deja subir el texto por encima de la tarjeta */
 }

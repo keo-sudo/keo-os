@@ -11,7 +11,7 @@ HTML, CSS y JavaScript sin librerías. El asistente es una función de Vercel qu
 - **Fichas de proyectos:** problema, qué hice, reto y resultados. Cada una tiene su enlace, por ejemplo `/#proyecto/shadowaudit`.
 - **Asistente con IA:** responde sobre mi trabajo y compara mi perfil con una vacante, incluido lo que falta.
 - **Cifras en vivo:** lee los datos actuales de [¿Quién le vende al Estado?](https://github.com/keo-sudo/quien-le-vende-al-estado).
-- **Recorrido de un minuto:** el personaje muestra los proyectos paso a paso. Se arma solo con `datos.js`.
+- **Recorrido guiado:** el personaje enseña la página paso a paso: Trabajos, CV, Contacto y cómo cerrar las ventanas.
 - **Terminal:** escribe `help` para ver los comandos.
 
 ## Cómo está organizado

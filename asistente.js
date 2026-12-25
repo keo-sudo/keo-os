@@ -2,7 +2,7 @@
 // Pregunta a /api/chat (Gemini). Si la IA no responde, contesta con los textos de datos.js.
 
 const VACANTE = "Comparar con mi vacante"; // este botón no envía: espera que pegues el texto
-const RECORRIDO = "Muéstrame lo mejor en un minuto"; // este abre el recorrido guiado
+const RECORRIDO = "Enséñame la página"; // este abre el recorrido guiado
 const INICIALES = [RECORRIDO, "Busco a alguien para mi equipo", VACANTE];
 const PENSANDO = ["Déjame ver...", "Buena pregunta...", "Dame un segundo...", "A ver..."];
 const SIN_MOVIMIENTO = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -232,7 +232,7 @@ const abridor = boton("", "asistente__abrir", () => abrirAsistente());
 abridor.setAttribute("aria-label", "Abrir el asistente con IA");
 abridor.append(crearCara());
 
-const saludo = boton("¿Tienes un minuto?", "asistente__saludo", () => iniciarRecorrido());
+const saludo = boton("¿Te enseño la página?", "asistente__saludo", () => iniciarRecorrido());
 
 const chatPanel = el("section", "asistente__panel");
 chatPanel.hidden = true;

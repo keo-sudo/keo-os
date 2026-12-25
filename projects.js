@@ -73,9 +73,7 @@ function vistaFicha(p) {
     ["Tecnologías", p.tecnologias.join(", ")],
   ].forEach(([title, text]) => {
     if (!text) return;
-    const bloque = section(title, el("p", "", text));
-    bloque.dataset.bloque = title; // el recorrido lo usa para señalar el reto
-    view.append(bloque);
+    view.append(section(title, el("p", "", text)));
   });
 
   view.append(boton("Pregúntale al asistente sobre este proyecto", "text-btn", () => preguntarSobre(p)));

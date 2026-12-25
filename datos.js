@@ -9,7 +9,6 @@ const PERFIL = {
   presentacion: [
     "Estudio Computación e Informática en Cibertec y aprendo construyendo: cuando un tema me interesa, lo convierto en un proyecto que funciona y lo publico.",
   ],
-  cierre: "Renzo busca prácticas o trabajo. Escríbele por donde prefieras.", // último paso del recorrido
   correo: "renzo.zavala50@gmail.com",
   telefono: "+51 923 292 947",   // cómo se ve en pantalla
   whatsapp: "51923292947",       // para el enlace: código de país + número, sin + ni espacios
@@ -43,14 +42,12 @@ const HABILIDADES = [
 ];
 
 // Para agregar un proyecto, copia un bloque, cambia sus datos y ponlo donde quieras: la lista crece sola.
-// El recorrido muestra los primeros 4 con ícono y usa su frase "recorrido" (si falta, usa "corto").
 // Lo vacío ("" o []) no se muestra. Solo son obligatorios: id, nombre, tipo, corto, imagen y demo.
 const PROYECTOS = [
   {
     id: "quien-le-vende-al-estado",
     nombre: "¿Quién le vende al Estado?",
     tipo: "Datos e IA",
-    recorrido: "Una obra aparecía tres veces en los datos del Estado. Renzo lo notó y escribió la regla que lo corrige.",
     corto: "Muestra quién gana las compras públicas del Perú (S/ 143,934 millones) y responde preguntas con IA.",
     problema:
       "Las compras del Estado son públicas, pero se publican en archivos enormes que casi nadie puede leer.",
@@ -85,7 +82,6 @@ const PROYECTOS = [
     id: "shadowaudit",
     nombre: "ShadowAudit",
     tipo: "API y seguridad",
-    recorrido: "Revisa si tu contraseña se filtró, sin quedarse con ella. Más de 460 pruebas automáticas cuidan que todo siga funcionando.",
     corto: "Revisa qué tan expuesto estás en internet y te dice qué arreglar primero, sin tecnicismos.",
     problema:
       "Casi nadie sabe si su contraseña ya se filtró, si su WiFi está mal protegido o si un correo es una estafa.",
@@ -114,7 +110,6 @@ const PROYECTOS = [
     id: "pokemon-tcg-store",
     nombre: "Pokémon TCG Store",
     tipo: "Aplicación web",
-    recorrido: "Una tienda completa: cuentas, carrito y pedidos, desde la base de datos hasta la pantalla.",
     corto: "Tienda completa de cartas: catálogo con filtros, cuentas, carrito y pedidos.",
     problema:
       "Una tienda no termina en el catálogo: necesita cuentas, carrito, pedidos y una base de datos que los sostenga.",
