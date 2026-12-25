@@ -1,11 +1,10 @@
 // ===== Asistente: vive en la esquina, fuera de la barra. Sigue el cursor con la mirada y abre el chat =====
 // Pregunta a /api/chat (Gemini). Si la IA no responde, contesta con los textos de datos.js.
 
-const SUGERENCIAS = [
-  { texto: "¿Por qué contratarlo?" },
-  { texto: "¿Qué sabe hacer?" },
-  { texto: "Comparar con mi vacante", vacante: true },
-];
+const VACANTE = "Comparar con mi vacante"; // este botón no envía: espera que pegues el texto
+const INICIALES = ["Busco a alguien para mi equipo", "Solo estoy mirando", VACANTE];
+const PENSANDO = ["Déjame ver...", "Buena pregunta...", "Dame un segundo...", "A ver..."];
+const SIN_MOVIMIENTO = window.matchMedia("(prefers-reduced-motion: reduce)");
 const MAX_MENSAJE = 4000;
 const conversacion = []; // { rol, texto }. Vive solo mientras la página está abierta.
 
@@ -36,17 +35,19 @@ function respuestaLocal(pregunta) {
     return { texto: HABILIDADES.map((h) => `${h.area}: ${h.herramientas}.`).join("\n"), acciones: ["sobre-mi"] };
   }
   if (tiene("estudi", "cibertec", "carrera", "formacion")) {
-    return { texto: `Estudia ${PERFIL.estudios}.`, acciones: ["sobre-mi"] };
+    return { texto: `${PERFIL.estudios}.`, acciones: ["sobre-mi"] };
   }
   if (tiene("completo", "mejor", "proyecto")) return deProyecto(PROYECTOS[0]);
-  if (tiene("contrat", "por que", "quien", "renzo")) {
+  if (tiene("contrat", "por que", "quien", "renzo", "equipo")) {
     return {
       texto:
-        "Porque su trabajo se puede comprobar: sus proyectos están publicados, con el código a la vista, y cubren web, " +
-        "seguridad, datos e inteligencia artificial. ShadowAudit tiene más de 460 pruebas automáticas, y el asistente de " +
-        "compras públicas acertó 18 de 18 preguntas en su evaluación.",
-      acciones: ["proyecto:shadowaudit", "proyecto:quien-le-vende-al-estado"],
+        "Vale la pena mirarlo: termina lo que empieza y se puede comprobar. Sus proyectos están publicados, con el código a la vista. " +
+        "ShadowAudit, por ejemplo, tiene más de 460 pruebas automáticas. Aún estudia, pero ya trabaja con ese cuidado.",
+      acciones: ["proyecto:shadowaudit", "contacto"],
     };
+  }
+  if (tiene("hola", "mirando", "buenas")) {
+    return { texto: "¡Bienvenido! Empieza por este, es el más completo.", acciones: ["proyecto:quien-le-vende-al-estado"] };
   }
   return {
     texto: "Ahora la IA no está respondiendo y no tengo una respuesta guardada para eso. Puedes preguntarle directamente a Renzo.",
@@ -124,6 +125,32 @@ function crearChat(alPensar) {
     return node;
   }
 
+  // Escribe palabra por palabra, como alguien que contesta
+  async function escribir(parrafo, texto) {
+    if (SIN_MOVIMIENTO.matches) return void (parrafo.textContent = texto);
+    log.setAttribute("aria-busy", "true");
+    parrafo.textContent = "";
+    for (const palabra of texto.split(/(?<=\s)/)) {
+      parrafo.textContent += palabra;
+      log.scrollTop = log.scrollHeight;
+      await new Promise((sigue) => setTimeout(sigue, /[.!?]\s*$/.test(palabra) ? 170 : 32));
+    }
+    log.removeAttribute("aria-busy");
+  }
+
+  function mostrarSugerencias(textos) {
+    chips.replaceChildren(
+      ...textos.map((texto) =>
+        boton(texto, "chat__chip", () => {
+          if (texto !== VACANTE) return enviar(texto);
+          input.placeholder = "Pega aquí la vacante completa";
+          input.focus();
+        })
+      )
+    );
+    chips.hidden = !textos.length;
+  }
+
   async function enviar(texto) {
     if (ocupado || !texto) return;
     ocupado = true;
@@ -132,13 +159,15 @@ function crearChat(alPensar) {
     chips.hidden = true;
     burbuja("usuario", texto);
     conversacion.push({ rol: "usuario", texto });
-    const espera = burbuja("asistente", "Déjame ver...");
+    const espera = burbuja("asistente", PENSANDO[Math.floor(Math.random() * PENSANDO.length)]);
     espera.classList.add("is-wait");
 
     const respuesta = await consultarAsistente(conversacion);
 
     espera.remove();
-    const node = burbuja("asistente", respuesta.texto);
+    alPensar(false);
+    const node = burbuja("asistente", "");
+    await escribir(node.firstChild, respuesta.texto);
     if (respuesta.respaldo) node.append(el("p", "chat__tag", "Respuesta guardada: la IA no está disponible ahora."));
     const botones = (respuesta.acciones || []).map(botonAccion).filter(Boolean);
     if (botones.length) {
@@ -149,10 +178,10 @@ function crearChat(alPensar) {
     if (respuesta.aviso) conversacion.pop(); // no se respondió: la pregunta no cuenta
     else conversacion.push({ rol: "asistente", texto: respuesta.texto });
 
+    mostrarSugerencias(respuesta.sugerencias || []);
     // Respuesta larga: se lee desde su inicio
     log.scrollTop = Math.min(log.scrollHeight, node.offsetTop - 12);
     ocupado = false;
-    alPensar(false);
     send.disabled = false;
   }
   enviarMensaje = enviar;
@@ -173,17 +202,8 @@ function crearChat(alPensar) {
     }
   });
 
-  SUGERENCIAS.forEach((s) => {
-    chips.append(
-      boton(s.texto, "chat__chip", () => {
-        if (!s.vacante) return enviar(s.texto);
-        input.placeholder = "Pega aquí la vacante completa";
-        input.focus();
-      })
-    );
-  });
-
-  burbuja("asistente", "Hola. Pregúntame por Renzo, o pega una vacante y te digo qué encaja y qué falta.");
+  mostrarSugerencias(INICIALES);
+  burbuja("asistente", "¡Hola! Conozco bien el trabajo de Renzo. ¿Buscas a alguien para tu equipo o solo estás mirando?");
   view.append(
     log,
     chips,
