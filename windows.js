@@ -5,7 +5,6 @@
 const APPS = {
   "sobre-mi":  { title: "Sobre mí" },
   "trabajos":  { title: "Trabajos" },
-  "ficha":     { title: "Proyecto" }, // el detalle de un proyecto: lo llena projects.js
   "cv":        { title: "CV" },
   "contacto":  { title: "Contacto" },
   "terminal":  { title: "Terminal" },
@@ -74,7 +73,8 @@ function abrirRuta() {
   if (ruta === "asistente") return abrirAsistente();
   if (isMobile()) cerrarAsistente();
   if (ruta.startsWith("proyecto/")) return abrirFicha(ruta.slice(9));
-  if (ruta !== "ficha" && Object.hasOwn(APPS, ruta)) return openApp(ruta);
+  if (ruta === "trabajos") return abrirTrabajos();
+  if (Object.hasOwn(APPS, ruta)) return openApp(ruta);
   if (isMobile()) openWindows.forEach((win) => minimizeWindow(win));
 }
 
@@ -103,6 +103,7 @@ function closeWindow(id) {
   if (!win) return;
   win.remove();
   openWindows.delete(id);
+  if (id === "trabajos") fichaActual = null; // la próxima vez empieza por la lista
   updateDockDot(id);
   activarSiguiente();
   guardarRuta("");

@@ -149,6 +149,7 @@ function crearChat(alPensar) {
       )
     );
     chips.hidden = !textos.length;
+    log.append(chips); // van al final de la conversación y se desplazan con ella
   }
 
   async function enviar(texto) {
@@ -202,11 +203,10 @@ function crearChat(alPensar) {
     }
   });
 
-  mostrarSugerencias(INICIALES);
   burbuja("asistente", "¡Hola! Conozco bien el trabajo de Renzo. ¿Buscas a alguien para tu equipo o solo estás mirando?");
+  mostrarSugerencias(INICIALES);
   view.append(
     log,
-    chips,
     form,
     el("p", "chat__legal", "Puede equivocarse. Tus mensajes van a Google Gemini.")
   );

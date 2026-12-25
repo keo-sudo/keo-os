@@ -48,10 +48,9 @@ APP_VIEWS["trabajos"] = () => {
 };
 
 // ----- Detalle de un proyecto -----
-let fichaActual = PROYECTOS[0];
+let fichaActual = null; // null: la ventana muestra la lista
 
-APP_VIEWS["ficha"] = () => {
-  const p = fichaActual;
+function vistaFicha(p) {
   const view = el("div", "about");
   const actions = el("div", "link-row");
   actions.append(link(p.demo, p.demoTexto || "Abrir proyecto", "btn btn--primary"));
@@ -77,26 +76,44 @@ APP_VIEWS["ficha"] = () => {
   view.append(boton("Pregúntale al asistente sobre este proyecto", "text-btn", () => preguntarSobre(p)));
   if (p.aviso) view.append(el("p", "about__note", p.aviso));
   return view;
-};
+}
+
+// El detalle se abre en la misma ventana de Trabajos, con un botón para volver a la lista
+const botonVolver = boton("Trabajos", "window__back", () => {
+  abrirTrabajos();
+});
+botonVolver.prepend(svgIcon(["m15 6-6 6 6 6"]));
+botonVolver.setAttribute("aria-label", "Volver a la lista de trabajos");
+
+let posicionLista = 0; // al volver, la lista queda donde estaba
+
+function pintarTrabajos() {
+  const win = openWindows.get("trabajos");
+  if (!win) return;
+  const body = win.querySelector(".window__body");
+  if (!win.classList.contains("en-ficha")) posicionLista = body.scrollTop;
+  win.classList.toggle("en-ficha", Boolean(fichaActual));
+  const titulo = fichaActual ? fichaActual.nombre : APPS["trabajos"].title;
+  win.setAttribute("aria-label", titulo);
+  win.querySelector(".window__title").textContent = titulo;
+  if (fichaActual) win.querySelector(".window__controls").after(botonVolver);
+  else if (win.contains(botonVolver)) botonVolver.remove();
+  body.replaceChildren(fichaActual ? vistaFicha(fichaActual) : APP_VIEWS["trabajos"]());
+  body.scrollTop = fichaActual ? 0 : posicionLista;
+}
+
+function abrirTrabajos() {
+  fichaActual = null;
+  openApp("trabajos");
+  pintarTrabajos();
+}
 
 function abrirFicha(id) {
   const project = PROYECTOS.find((p) => p.id === id);
   if (!project) return;
+  openApp("trabajos", { ruta: `proyecto/${id}` });
   fichaActual = project;
-  pintarFicha();
-  openApp("ficha", { ruta: `proyecto/${id}` });
-  pintarFicha(); // si la ventana es nueva, le pone su título
-}
-
-function pintarFicha() {
-  const win = openWindows.get("ficha");
-  if (!win || win.dataset.proyecto === fichaActual.id) return;
-  win.dataset.proyecto = fichaActual.id;
-  win.setAttribute("aria-label", fichaActual.nombre);
-  win.querySelector(".window__title").textContent = fichaActual.nombre;
-  const body = win.querySelector(".window__body");
-  body.replaceChildren(APP_VIEWS["ficha"]());
-  body.scrollTop = 0;
+  pintarTrabajos();
 }
 
 // ----- Íconos de proyectos a la derecha del escritorio: un clic abre la aplicación -----
@@ -135,13 +152,7 @@ async function actualizarCifras(project) {
     project.fechaDatos = String(fecha);
 
     // Vuelve a pintar lo que ya está a la vista
-    const abierta = openWindows.get("trabajos");
-    if (abierta) abierta.querySelector(".window__body").replaceChildren(APP_VIEWS["trabajos"]());
-    const ficha = openWindows.get("ficha");
-    if (ficha && fichaActual === project) {
-      ficha.dataset.proyecto = "";
-      pintarFicha();
-    }
+    pintarTrabajos();
   } catch {
     /* sin conexión: se quedan las cifras de datos.js */
   }

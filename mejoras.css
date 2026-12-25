@@ -1,6 +1,14 @@
 /* ===== Distribución, listas y ventanas =====
    Mismos colores y fondo de siempre. Este archivo va al FINAL de los <link>. */
-:root { --dock-space: 112px; }
+:root { --dock-space: 112px; color-scheme: dark; }
+
+/* Barras de desplazamiento discretas en ventanas */
+.window__body, .term { scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
+
+/* Botón para volver de un proyecto a la lista */
+.window__back { position: relative; z-index: 1; height: 30px; margin-left: 16px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 3px; font: 500 13px/1 var(--font); color: var(--text); background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 9px; cursor: pointer; }
+.window__back:hover { background: rgba(255, 255, 255, 0.16); }
+.window__back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ----- Inicio: la distribución original, con mi nombre ----- */
 .hero__name { margin-top: 14px; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 600; letter-spacing: -0.02em; }
@@ -60,13 +68,14 @@
 
 /* ----- Ventanas: Sobre mí, Trabajos, detalle y Contacto ----- */
 @media (min-width: 641px) {
-  .window[data-app="trabajos"], .window[data-app="ficha"] { width: min(720px, calc(100vw - 32px)); height: min(600px, calc(100vh - 170px)); }
+  .window[data-app="trabajos"] { width: min(720px, calc(100vw - 32px)); height: min(600px, calc(100vh - 170px)); }
   .window[data-app="sobre-mi"] { width: min(620px, calc(100vw - 32px)); height: min(620px, calc(100vh - 170px)); }
   .window[data-app="contacto"] { width: min(500px, calc(100vw - 32px)); height: min(430px, calc(100vh - 170px)); }
   .window.is-max[data-app] { width: 100%; height: calc(100% - var(--topbar-h) - var(--dock-space)); }
-  .window[data-app="sobre-mi"] .window__body, .window[data-app="ficha"] .window__body { padding: 34px 38px; }
+  .window[data-app="sobre-mi"] .window__body { padding: 34px 38px; }
 }
 .window[data-app="trabajos"] .window__body { padding: 8px 14px; }
+.window.en-ficha[data-app="trabajos"] .window__body { padding: 34px 38px; }
 .rows li:first-child { border-top: 0; }
 .row { padding-block: 16px; }
 
@@ -103,6 +112,11 @@
   .dock__item::after { font-size: 11px; }
   .row__side { display: none; }
   .window[data-app="trabajos"] .window__body { padding: 4px 16px 20px; }
+  .window.en-ficha[data-app="trabajos"] .window__body { padding: 22px 20px 28px; }
+  /* En un proyecto, "Trabajos" ocupa el lugar de "Inicio" */
+  .en-ficha .window__controls { display: none; }
+  .window__back { height: 36px; margin-left: 0; font-size: 14px; border-radius: 99px; }
+  .en-ficha .window__title { padding-left: 124px; padding-right: 12px; justify-content: start; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .row { padding-inline: 2px; }
   .about .app-section, .about__areas > div { grid-template-columns: minmax(0, 1fr); }
 }
