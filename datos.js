@@ -27,17 +27,17 @@ const HABILIDADES = [
   {
     area: "APIs y seguridad",
     prueba: "Una API con más de 460 pruebas automáticas, doble factor y sesiones que se pueden cerrar al instante.",
-    herramientas: "C#, .NET, PostgreSQL, SQL Server, Docker, GitHub Actions",
+    herramientas: "Java, Spring Boot, C#, .NET, FastAPI, PostgreSQL, SQL Server, Docker, GitHub Actions",
   },
   {
     area: "Análisis de datos",
     prueba: "Más de 120,000 adjudicaciones del Estado peruano, limpias, probadas y listas para consultar.",
-    herramientas: "Python, SQL, PostgreSQL, dbt",
+    herramientas: "Python, SQL, PostgreSQL, DuckDB, dbt, pandas",
   },
   {
     area: "Inteligencia artificial",
     prueba: "Un asistente que convierte preguntas en consultas y enseña de dónde sacó cada cifra.",
-    herramientas: "Gemini, Isolation Forest, validación de SQL",
+    herramientas: "Gemini, scikit-learn (Isolation Forest), validación de SQL",
   },
 ];
 
