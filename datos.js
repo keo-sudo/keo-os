@@ -45,6 +45,35 @@ const HABILIDADES = [
 // Lo vacío ("" o []) no se muestra. Solo son obligatorios: id, nombre, tipo, corto, imagen y demo.
 const PROYECTOS = [
   {
+    id: "billetera-segura",
+    nombre: "BilleteraSegura",
+    tipo: "App y seguridad",
+    corto: "Billetera con dinero ficticio pensada para cuando algo sale mal: deshacer envíos, PIN de emergencia y comprobantes que no se pueden falsificar.",
+    problema:
+      "Perder dinero por un error o un engaño casi no se puede revertir: un envío a la persona equivocada, " +
+      "un robo con el celular desbloqueado o una captura de pago falsa.",
+    hice:
+      "Una billetera (Java y React) con cuatro protecciones: deshacer un envío dentro de un minuto, un PIN de " +
+      "emergencia que muestra un saldo pequeño y esconde el resto, un guardián que revisa los envíos raros y " +
+      "comprobantes con un QR sellado que delata las capturas editadas.",
+    reto:
+      "Que el dinero nunca se pierda ni se duplique con muchos envíos a la vez. Bloqueo las dos cuentas antes de " +
+      "moverlas, siempre en el mismo orden; en una prueba de 1000 envíos simultáneos el total cerró al céntimo.",
+    hallazgo: "Un laboratorio de ataques me ayudó a encontrar y cerrar una vulnerabilidad real: la sesión seguía válida tras bloquear la app.",
+    cifras: [
+      ["106", "pruebas automáticas"],
+      ["1000", "envíos a la vez sin perder un sol"],
+      ["4", "protecciones contra errores y fraude"],
+    ],
+    tecnologias: ["Java 25", "Spring Boot", "PostgreSQL", "React", "Docker", "JWT", "Flyway"],
+    demo: "https://billetera-segura.vercel.app/",
+    enlaces: [{ texto: "Código", url: "https://github.com/keo-sudo/billetera-segura" }],
+    aviso: "La primera carga puede tardar cerca de un minuto mientras el servidor gratuito despierta.",
+    imagen: "img/billetera-segura.png",
+    captura: "img/captura-billetera.webp",
+    despertar: "https://billetera-segura.onrender.com/api/demo",
+  },
+  {
     id: "quien-le-vende-al-estado",
     nombre: "¿Quién le vende al Estado?",
     tipo: "Datos e IA",
